@@ -1,7 +1,7 @@
 ---
-title: "Browse and Edit Notes in a Local Web Interface"
+title: "Browse and Edit Notes in a Local Web Interface with nb"
 sidebarTitle: "Browsing"
-description: "nb browse serves a local web interface for navigating, reading, and editing notes in terminal or GUI browsers, with full search, tagging, and link traversal."
+description: "nb browse serves a local web interface for navigating, reading, and editing notes in terminal or GUI browsers with search, tags, and link traversal."
 ---
 
 `nb browse` transforms your notebooks into a fully navigable local web application, accessible from any terminal or GUI browser on your machine. It renders `[[wiki-style links]]` and `#hashtags` as clickable internal links, displays pinned items, paginates long lists, and lets you read, edit, add, and delete items without leaving the browser. Everything runs entirely locally — no network requests, no third-party services, no data leaving your machine.
@@ -181,9 +181,19 @@ nb b e text:formats/markdown/123
 [                                                         ]
 [<https://daringfireball.net/projects/markdown/>          ]
 [                                                         ]
+[## Related                                               ]
+[                                                         ]
+[- <https://en.wikipedia.org/wiki/Markdown>               ]
+[                                                         ]
+[## Comments                                              ]
+[                                                         ]
+[See also:                                                ]
+[                                                         ]
+[- [[text:formats/org]]                                   ]
+[- [[cli:apps/nb]]                                        ]
+[                                                         ]
 [## Tags                                                  ]
 [                                                         ]
-[#markup #plain-text                                      ]
 
 [save] · last: 2021-01-01 01:00:00
 ```
@@ -263,6 +273,9 @@ nb b d example:4
   </Card>
   <Card title="pandoc Only" icon="file-lines">
     With only `pandoc` (no `ncat`/`socat`), items are rendered but `[[wiki-style links]]` navigate to the raw, unrendered file.
+  </Card>
+  <Card title="No pandoc" icon="code">
+    When `socat`, `ncat`, or Bash 5.2+ is available without `pandoc`, files in plain text formats are rendered with the original markup unconverted.
   </Card>
   <Card title="No Server Tool" icon="triangle-exclamation">
     Without `ncat`, `socat`, Bash 5.2+, or `pandoc`, `nb browse` falls back to the default behavior of `nb show`.

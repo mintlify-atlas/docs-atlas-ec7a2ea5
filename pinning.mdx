@@ -1,5 +1,5 @@
 ---
-title: "Pinning Items to the Top of nb Lists"
+title: "Pinning Notes and Bookmarks to the Top of Lists in nb"
 sidebarTitle: "Pinning"
 description: "nb pin keeps important notes, bookmarks, and todos at the top of listings. Configure pin behavior with NB_PINNED_PATTERN for custom pinning strategies."
 ---
@@ -65,7 +65,7 @@ Pinned items remain at the top in `nb browse` as well, so they are equally promi
 
 ## How Pinning Works: The `.pindex` File
 
-When you pin an item, `nb` records it in a `.pindex` file stored in the same notebook or folder. This plain-text file lists the filenames of pinned items. Because `.pindex` lives alongside your notes and is tracked by Git, pinned state is preserved across machines and clones.
+When you pin an item, `nb` records it in a `.pindex` file stored in the same notebook or folder. This plain-text file lists the basenames of pinned items, one per line. Because `.pindex` lives alongside your notes and is tracked by Git, pinned state is preserved across machines and clones.
 
 <Note>
   The `.pindex` file is managed automatically by `nb pin` and `nb unpin`. You do not need to edit it by hand.

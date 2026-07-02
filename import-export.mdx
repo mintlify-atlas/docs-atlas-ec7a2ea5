@@ -1,5 +1,5 @@
 ---
-title: "Importing and Exporting Notes with Pandoc"
+title: "Importing Files and Exporting Notes with nb and Pandoc"
 sidebarTitle: "Import & Export"
 description: "nb import downloads URLs or copies files into notebooks. nb export converts notes to PDF, DOCX, HTML, and other formats via Pandoc or direct copy."
 ---
@@ -71,14 +71,14 @@ nb import bookmarks ~/Downloads/bookmarks_export.html
 
 ### Converting on Import
 
-Pass `--convert` to have `nb` convert the imported file to Markdown using Pandoc during import. This is useful for bringing Word documents or HTML files into your Markdown-based workflow:
+Pass `--convert` to have `nb` convert imported HTML content to Markdown during import. This is useful for pulling a downloaded web page or HTML file into your Markdown-based workflow:
 
 ```bash
-nb import ~/Documents/report.docx --convert
+nb import https://example.com/article.html --convert
 ```
 
 <Note>
-`--convert` requires [Pandoc](https://pandoc.org/) to be installed.
+`--convert` converts HTML content to Markdown. It does not convert other formats such as DOCX. Pandoc must be installed.
 </Note>
 
 ### File Type Indicators

@@ -13,7 +13,7 @@ Variables are set in `~/.nbrc` using standard shell assignment with `export`:
 ```bash
 export NB_INDICATOR_PINNED="🔮"
 export NB_DEFAULT_EXTENSION="org"
-export NB_LIMIT="auto^20"
+export NB_LIMIT="auto^15"
 ```
 
 You can also configure them interactively through `nb set` / `nb settings`.
@@ -216,8 +216,8 @@ These variables configure the [ACE editor](https://ace.c9.io/) used in `nb brows
   The directory that contains all `nb` notebooks. Change this to keep notebooks in a non-default location such as a cloud-synced folder.
 </ParamField>
 
-<ParamField path="NB_DIRECTORY_TOOL" type="string" default="nb browse">
-  The tool used for browsing and navigating notebook directories. Defaults to `nb browse`.
+<ParamField path="NB_DIRECTORY_TOOL" type="string" default="'' (nb browse)">
+  The tool used for browsing and navigating notebook directories. When unset, `nb browse` is used.
 
   **Example values:** `ranger`, `mc`
 </ParamField>
@@ -266,8 +266,8 @@ These variables configure the [ACE editor](https://ace.c9.io/) used in `nb brows
   | `auto+2^15` | Auto plus 2, capped at 15 |
 </ParamField>
 
-<ParamField path="NB_MARKDOWN_TOOL" type="string" default="default pager">
-  The tool used to render Markdown content in the terminal.
+<ParamField path="NB_MARKDOWN_TOOL" type="string" default="'' (default pager)">
+  The tool used to render Markdown content in the terminal. When unset, the default pager is used.
 
   **Supported values:** `bat`, `glow`, `lowdown`, `mdcat`, `mdless`, `mdv`
 </ParamField>

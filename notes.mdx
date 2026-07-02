@@ -1,5 +1,5 @@
 ---
-title: "Creating and Managing Notes in nb"
+title: "Creating and Managing Plain-Text Notes with nb CLI"
 sidebarTitle: "Notes"
 description: "Add, list, edit, view, and delete notes in any format. nb stores notes as plain text with support for Markdown, Org, LaTeX, AsciiDoc, and more."
 ---
@@ -382,6 +382,12 @@ nb rename 3 --to-bookmark
 
 # convert a bookmark back to a note
 nb rename 6 --to-note
+
+# convert a note to a todo
+nb rename 7 --to-todo
+
+# reset the filename to the last-modified timestamp
+nb rename 8 --reset
 ```
 
 ## Copying Notes

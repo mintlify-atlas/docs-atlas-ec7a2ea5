@@ -1,5 +1,5 @@
 ---
-title: "Wiki-Style Linking Between Notes in nb"
+title: "Wiki-Style Linking Between Notes and Notebooks in nb"
 sidebarTitle: "Linking"
 description: "nb supports [[wiki-style links]] between notes using title, filename, or ID. Links resolve across folders and notebooks for a connected knowledge base."
 ---
@@ -82,14 +82,14 @@ The following shows a small set of notes that reference each other using all thr
 `nb` resolves `[[wiki-style links]]` by matching the identifier against items in order:
 
 <CardGroup cols={3}>
-  <Card title="Title Match" icon="heading">
-    The identifier is compared against each item's title first.
-  </Card>
   <Card title="Filename Match" icon="file">
-    If no title matches, `nb` tries to match the identifier against filenames.
+    The identifier is first checked against item filenames and relative paths.
   </Card>
   <Card title="ID Match" icon="hashtag">
-    Numeric identifiers are resolved directly to the item with that ID.
+    Numeric identifiers are resolved to the item with that ID in the index.
+  </Card>
+  <Card title="Title Match" icon="heading">
+    If no filename or ID matches, `nb` searches item titles for the identifier.
   </Card>
 </CardGroup>
 
