@@ -1,0 +1,368 @@
+---
+title: "nb Environment Variables and Configuration Reference"
+sidebarTitle: "Variables"
+description: "Complete reference for all NB_* environment variables configurable in ~/.nbrc. Covers editor, sync, display, server, encryption, and indicator settings."
+---
+
+`nb` is configured entirely through environment variables, most of which live in the `~/.nbrc` configuration file. Every variable can be set either by exporting it in your shell profile or by assigning it directly in `~/.nbrc`, which you can open for editing with `nb settings edit`. This page is a complete reference for every supported variable, grouped by category.
+
+## Setting Variables
+
+Variables are set in `~/.nbrc` using standard shell assignment with `export`:
+
+```bash
+export NB_INDICATOR_PINNED="🔮"
+export NB_DEFAULT_EXTENSION="org"
+export NB_LIMIT="auto^20"
+```
+
+You can also configure them interactively through `nb set` / `nb settings`.
+
+---
+
+## Editor
+
+<ParamField path="EDITOR" type="string">
+  The terminal editor command used for editing items throughout the system. Used by `nb` unless overridden by `$NB_EDITOR`.
+
+  **Example values:** `code`, `emacs`, `hx`, `vim`
+</ParamField>
+
+<ParamField path="NB_EDITOR" type="string" default="value of $EDITOR">
+  The terminal editor command for editing items within `nb` specifically. Overrides `$EDITOR` in the environment.
+
+  **Example values:** `code`, `emacs`, `hx`, `vim`
+</ParamField>
+
+---
+
+## ACE Editor (Browse)
+
+These variables configure the [ACE editor](https://ace.c9.io/) used in `nb browse` for in-browser editing.
+
+<ParamField path="NB_ACE_ENABLED" type="string" default="0">
+  Enable the ACE editor in `nb browse`. Set to `1` to enable.
+
+  **Supported values:** `0`, `1`
+</ParamField>
+
+<ParamField path="NB_ACE_MD_GUTTER" type="string" default="1">
+  Show the Markdown gutter in the ACE editor. Set to `0` to hide.
+
+  **Supported values:** `0`, `1`
+</ParamField>
+
+<ParamField path="NB_ACE_RELATIVE_LINE_NUMBERS" type="string" default="0">
+  Enable relative line numbers in the ACE editor. Set to `1` to enable.
+
+  **Supported values:** `0`, `1`
+</ParamField>
+
+<ParamField path="NB_ACE_SOFT_TABS" type="string" default="0">
+  Use soft tabs (spaces) instead of hard tabs in the ACE editor. Set to `1` to enable.
+
+  **Supported values:** `0`, `1`
+</ParamField>
+
+<ParamField path="NB_ACE_KEYBOARD" type="string" default="ace">
+  The keyboard binding mode for the ACE editor.
+
+  **Example values:** `emacs`, `sublime`, `vim`, `vscode`
+</ParamField>
+
+---
+
+## Sync
+
+<ParamField path="NB_AUTO_SYNC" type="string" default="1">
+  When set to `1`, each `git checkpoint` call automatically runs `nb sync`. Set to `0` to disable automatic syncing.
+
+  **Supported values:** `0`, `1`
+</ParamField>
+
+<ParamField path="NB_AUTO_SYNC_SECONDS" type="string" default="60">
+  The minimum number of seconds between automatic Git sync operations when `$NB_AUTO_SYNC` is enabled.
+
+  **Supported values:** `0` or any positive integer
+</ParamField>
+
+---
+
+## Bookmarks
+
+<ParamField path="NB_BOOKMARK_CONTENT_CLEANUP_TOOL" type="string" default="readability">
+  The tool used to clean up HTML content before converting it to Markdown when creating bookmarks.
+
+  **Supported tools:** [readability-cli](https://www.npmjs.com/package/readability-cli), [rdrview](https://github.com/eafer/rdrview)
+
+  **Supported values:** `''` (none), `rdrview`, `readability`
+</ParamField>
+
+<ParamField path="NB_BOOKMARK_CONTENT_CONVERSION_TOOL" type="string" default="pandoc">
+  The tool used to convert HTML content to Markdown when creating bookmarks.
+
+  **Supported tools:** [html-to-markdown](https://github.com/JohannesKaufmann/html-to-markdown), [markitdown](https://github.com/microsoft/markitdown), [pandoc](https://pandoc.org)
+
+  **Supported values:** `''` (none), `html-to-markdown`, `markitdown`, `pandoc`
+</ParamField>
+
+---
+
+## Browse / Server
+
+<ParamField path="NB_BROWSE_MARKDOWN_READER" type="string" default="markdown+emoji+raw_html+east_asian_line_breaks">
+  The Pandoc reader — including any extensions — used for converting Markdown to HTML in `nb browse`. See the [Pandoc extensions manual](https://pandoc.org/MANUAL.html#extensions) for details.
+</ParamField>
+
+<ParamField path="NB_BROWSE_SERVER_TOOL" type="string" default="first available: ncat, socat, netcat, bash 5.2+">
+  The tool used to listen on the server host and port and respond to incoming HTTP requests.
+
+  **Supported values:** `accept`, `bash`, `nc`, `ncat`, `netcat`, `socat`
+</ParamField>
+
+<ParamField path="NB_BROWSE_SUPPORT_LINKS" type="string" default="1">
+  Set to `0` to hide the "Donate" and "Sponsor" links in `nb browse`.
+
+  **Supported values:** `0`, `1`
+</ParamField>
+
+<ParamField path="NB_BROWSER" type="string" default="value of $BROWSER">
+  The terminal browser command used by `nb` to open URLs.
+
+  **Example values:** `links`, `w3m`
+</ParamField>
+
+<ParamField path="NB_GUI_BROWSER" type="string" default="">
+  The GUI browser command used to open URLs when a graphical browser is preferred.
+
+  **Example value:** `firefox`
+</ParamField>
+
+<ParamField path="NB_SERVER_HOST" type="string" default="localhost">
+  The host address for the `nb browse` server.
+</ParamField>
+
+<ParamField path="NB_SERVER_PORT" type="string" default="6789">
+  The port number for the `nb browse` server.
+</ParamField>
+
+---
+
+## Colors and Themes
+
+<ParamField path="NB_COLOR_PRIMARY" type="string" default="depends on terminal capabilities">
+  The primary highlight color, specified as an xterm color number (typically 1–256). To view a table of available colors and their numbers, run `nb settings colors`.
+
+  **Supported values:** `0`–`255+`
+</ParamField>
+
+<ParamField path="NB_COLOR_SECONDARY" type="string" default="8">
+  The color for lines and other accents, specified as an xterm color number. Run `nb settings colors` to view available options.
+
+  **Supported values:** `0`–`255+`
+</ParamField>
+
+<ParamField path="NB_COLOR_THEME" type="string" default="nb">
+  The color theme for `nb`. Built-in and installed themes can be listed with `nb settings colors`.
+</ParamField>
+
+<ParamField path="NB_SYNTAX_THEME" type="string" default="base16">
+  The syntax highlighting theme used when displaying code. Accepts any theme name listed by `bat --list-themes`.
+</ParamField>
+
+---
+
+## Web / Custom
+
+<ParamField path="NB_CUSTOM_CSS" type="string" default="">
+  A CSS style sheet included inline within a `<style>` element on pages rendered by `nb browse`.
+</ParamField>
+
+<ParamField path="NB_CUSTOM_CSS_URL" type="string" default="">
+  A URL to an external CSS style sheet included via `<link rel="stylesheet">` on pages rendered by `nb browse`.
+</ParamField>
+
+<ParamField path="NB_CUSTOM_JAVASCRIPT" type="string" default="">
+  A block of JavaScript code included inline within a `<script>` element on pages rendered by `nb browse`.
+</ParamField>
+
+<ParamField path="NB_CUSTOM_JAVASCRIPT_URL" type="string" default="">
+  A URL to an external JavaScript file included via `<script src="//url">` on pages rendered by `nb browse`.
+</ParamField>
+
+---
+
+## Data
+
+<ParamField path="NB_DATA_TOOL" type="string" default="first available">
+  The tool used for viewing data files such as CSV and TSV.
+
+  **Example values:** `visidata`, `sc-im`
+</ParamField>
+
+<ParamField path="NB_DEFAULT_EXTENSION" type="string" default="md">
+  The default file extension for new notes created without an explicit extension.
+
+  **Example values:** `md`, `org`
+</ParamField>
+
+<ParamField path="NB_DEFAULT_TEMPLATE" type="string" default="">
+  A string template or path to a template file used when creating new notes. Supports `{{title}}` and `{{content}}` placeholders.
+
+  **Example values:** `/path/to/template/file`, `# {{title}} {{content}}`
+</ParamField>
+
+<ParamField path="NB_DIR" type="string" default="$HOME/.nb">
+  The directory that contains all `nb` notebooks. Change this to keep notebooks in a non-default location such as a cloud-synced folder.
+</ParamField>
+
+<ParamField path="NB_DIRECTORY_TOOL" type="string" default="nb browse">
+  The tool used for browsing and navigating notebook directories. Defaults to `nb browse`.
+
+  **Example values:** `ranger`, `mc`
+</ParamField>
+
+---
+
+## Display
+
+<ParamField path="NB_FOLDERS_FIRST" type="string" default="0">
+  When set to `1`, folders are listed before other items in `nb`, `nb ls`, and `nb browse`.
+
+  **Supported values:** `0`, `1`
+</ParamField>
+
+<ParamField path="NB_FOOTER" type="string" default="1">
+  Controls display of the footer in `nb` and `nb ls`. Set to `0` to hide.
+
+  **Supported values:** `0`, `1`
+</ParamField>
+
+<ParamField path="NB_HEADER" type="string" default="2">
+  Controls display of the header in `nb` and `nb ls`.
+
+  **Supported values:** `0`, `1`, `2`, `3`
+</ParamField>
+
+<ParamField path="NB_IMAGE_TOOL" type="string" default="first available">
+  The tool used to render images in the terminal.
+
+  **Example values:** `imgcat`, `catimg`
+</ParamField>
+
+<ParamField path="NB_LIMIT" type="string" default="15">
+  The maximum number of items displayed by `nb` and `nb ls`. Set to `auto` to automatically limit output to the current terminal height.
+
+  **Supported values:**
+
+  | Format | Effect |
+  |--------|--------|
+  | `15` | Fixed maximum of 15 items |
+  | `auto` | Fit terminal height |
+  | `auto^15` | Auto with maximum of 15 |
+  | `auto-2` | Auto minus 2 (for multiline prompts) |
+  | `auto+2` | Auto plus 2 |
+  | `auto-2^15` | Auto minus 2, capped at 15 |
+  | `auto+2^15` | Auto plus 2, capped at 15 |
+</ParamField>
+
+<ParamField path="NB_MARKDOWN_TOOL" type="string" default="default pager">
+  The tool used to render Markdown content in the terminal.
+
+  **Supported values:** `bat`, `glow`, `lowdown`, `mdcat`, `mdless`, `mdv`
+</ParamField>
+
+---
+
+## Encryption
+
+<ParamField path="NB_ENCRYPTION_TOOL" type="string" default="openssl">
+  The encryption tool used when encrypting and decrypting items with `nb add --encrypt` and related commands.
+
+  **Supported values:** `gpg`, `openssl`
+</ParamField>
+
+---
+
+## Indicators
+
+Indicators are the emoji characters shown next to items in listings. Each can be replaced with any character or string.
+
+```bash
+# example: use a custom pinned indicator
+export NB_INDICATOR_PINNED="🔮"
+```
+
+<ParamField path="NB_INDICATOR_AUDIO" type="string" default="🔉">
+  Indicator shown next to audio files.
+</ParamField>
+
+<ParamField path="NB_INDICATOR_BOOKMARK" type="string" default="🔖">
+  Indicator shown next to bookmark files (`.bookmark.md`).
+</ParamField>
+
+<ParamField path="NB_INDICATOR_DOCUMENT" type="string" default="📄">
+  Indicator shown next to document files (PDF, DOCX, etc.).
+</ParamField>
+
+<ParamField path="NB_INDICATOR_EBOOK" type="string" default="📖">
+  Indicator shown next to ebook files (EPUB, etc.).
+</ParamField>
+
+<ParamField path="NB_INDICATOR_ENCRYPTED" type="string" default="🔒">
+  Indicator shown next to encrypted files.
+</ParamField>
+
+<ParamField path="NB_INDICATOR_FOLDER" type="string" default="📂">
+  Indicator shown next to folders.
+</ParamField>
+
+<ParamField path="NB_INDICATOR_IMAGE" type="string" default="🌄">
+  Indicator shown next to image files.
+</ParamField>
+
+<ParamField path="NB_INDICATOR_PINNED" type="string" default="📌">
+  Indicator shown next to pinned items.
+</ParamField>
+
+<ParamField path="NB_INDICATOR_TODO" type="string" default="✔️">
+  Indicator shown next to open (undone) todo items (`.todo.md`).
+</ParamField>
+
+<ParamField path="NB_INDICATOR_TODO_DONE" type="string" default="✅">
+  Indicator shown next to completed (done) todo items.
+</ParamField>
+
+<ParamField path="NB_INDICATOR_VIDEO" type="string" default="📹">
+  Indicator shown next to video files.
+</ParamField>
+
+---
+
+## Other
+
+<ParamField path="NB_AUDIO_TOOL" type="string" default="first available">
+  The tool used to play audio files.
+
+  **Example values:** `mplayer`, `afplay`
+</ParamField>
+
+<ParamField path="NB_MATHJAX_ENABLED" type="string" default="0">
+  Enable MathJax rendering in `nb browse`. Set to `1` to enable.
+
+  **Supported values:** `0`, `1`
+</ParamField>
+
+<ParamField path="NB_PINNED_PATTERN" type="string" default="">
+  A pattern that, when matched in a filename or content, causes the item to be treated as pinned.
+
+  **Example value:** `#pinned`
+</ParamField>
+
+<ParamField path="NB_USER_AGENT" type="string" default="">
+  The user agent string sent with HTTP requests made by `nb` (e.g., when fetching bookmark content). Defaults to the `curl` or `wget` default user agent.
+</ParamField>
+
+<ParamField path="NBRC_PATH" type="string" default="$HOME/.nbrc">
+  The path to the `nb` configuration file. Change this to use a non-default location for your `.nbrc`.
+</ParamField>

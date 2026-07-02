@@ -1,0 +1,191 @@
+---
+title: "Color Themes and Visual Customization in nb"
+sidebarTitle: "Color Themes"
+description: "nb includes built-in color themes and supports custom themes via .nb-theme plugins. Customize primary and secondary colors, indicators, and syntax highlighting."
+---
+
+`nb` uses color throughout its interface to highlight IDs and selectors, the current notebook name, the shell prompt, divider lines, syntax elements, and links. All of this is controlled through a layered theming system: pick a built-in theme, install a custom `.nb-theme` plugin, or override individual color variables and emoji indicators directly in `~/.nbrc`.
+
+## Setting the Active Theme
+
+Change the active color theme with `nb set color_theme`:
+
+```bash
+# open the interactive theme selector
+nb set color_theme
+
+# set a theme directly
+nb set color_theme blacklight
+```
+
+## Built-in Color Themes
+
+`nb` ships with eleven built-in themes. Use `nb settings colors themes` to list all installed themes (built-in and user-installed) at any time.
+
+<CardGroup cols={3}>
+  <Card title="nb (default)" icon="palette">
+    The default theme. Balanced colors suitable for most terminal backgrounds.
+  </Card>
+  <Card title="blacklight" icon="palette">
+    Dark, high-contrast theme with vivid accent colors.
+  </Card>
+  <Card title="console" icon="palette">
+    Minimal monochrome-style theme for distraction-free work.
+  </Card>
+  <Card title="desert" icon="palette">
+    Warm earth tones inspired by classic Vim desert colorscheme.
+  </Card>
+  <Card title="electro" icon="palette">
+    Bright electric accents on a dark background.
+  </Card>
+  <Card title="forest" icon="palette">
+    Deep greens and natural tones.
+  </Card>
+  <Card title="ocean" icon="palette">
+    Cool blues and teals for a calm interface.
+  </Card>
+  <Card title="raspberry" icon="palette">
+    Rich reds and pinks.
+  </Card>
+  <Card title="smoke" icon="palette">
+    Soft grey monochrome theme for subdued environments.
+  </Card>
+  <Card title="unicorn" icon="palette">
+    Playful pastel rainbow palette.
+  </Card>
+  <Card title="utility" icon="palette">
+    Clean, no-frills utility style with minimal color.
+  </Card>
+</CardGroup>
+
+## Previewing Colors
+
+```bash
+# print a table of available xterm colors and their numbers
+nb set colors
+
+# list all installed themes (built-in + user-installed)
+nb settings colors themes
+```
+
+## Primary and Secondary Colors
+
+Every theme defines two color variables. You can override them independently to fine-tune any theme without creating a full `.nb-theme` file.
+
+```bash
+# open the interactive prompt for the primary color
+nb set color_primary
+
+# open the interactive prompt for the secondary color
+nb set color_secondary
+```
+
+| Variable | Default | Role |
+|---|---|---|
+| `$NB_COLOR_PRIMARY` | terminal-dependent | IDs, notebook name, links, highlights |
+| `$NB_COLOR_SECONDARY` | `8` | Divider lines and secondary accents |
+
+Both variables accept **xterm color numbers** (typically 1–256). Run `nb set colors` to see a full color table with the corresponding numbers.
+
+```bash
+# example: set primary to color 105 (a medium purple)
+nb set color_primary 105
+```
+
+## Custom Color Themes
+
+Color themes are `nb` plugins with a `.nb-theme` file extension. A theme file contains a single `if` block that checks for the theme name and exports `NB_COLOR_PRIMARY` and `NB_COLOR_SECONDARY`:
+
+```bash
+# turquoise.nb-theme
+if [[ "${NB_COLOR_THEME}" == "turquoise" ]]
+then
+  export NB_COLOR_PRIMARY=43
+  export NB_COLOR_SECONDARY=38
+fi
+```
+
+### Installing a Custom Theme
+
+```bash
+# install from a GitHub URL
+nb plugins install https://github.com/xwmx/nb/blob/master/plugins/turquoise.nb-theme
+
+# install from a local path
+nb plugins install /path/to/my-theme.nb-theme
+```
+
+Once installed, activate the theme by name:
+
+```bash
+nb set color_theme turquoise
+```
+
+<Note>
+  Theme files follow the same installation mechanism as `.nb-plugin` files. See [Plugins](/plugins) for full details on managing installed plugins.
+</Note>
+
+## Terminal Syntax Highlighting
+
+When [`bat`](https://github.com/sharkdp/bat), [`highlight`](http://www.andre-simon.de/doku/highlight/en/highlight.php), or [Pygments](https://pygments.org/) is installed, `nb` displays files with syntax highlighting.
+
+The syntax highlighting theme is controlled by `$NB_SYNTAX_THEME` (default: `base16`). When `bat` is installed, both light and dark background themes are available:
+
+```bash
+# open the interactive syntax theme selector
+nb set syntax_theme
+
+# set a specific bat theme
+nb set syntax_theme Nord
+```
+
+<Tip>
+  Run `bat --list-themes` to see all themes available on your system.
+</Tip>
+
+## GUI Web Syntax Highlighting
+
+When browsing notes with `nb browse --gui`, syntax highlighting is also applied to text-format items. The web view incorporates the current theme's primary color into the syntax highlight palette automatically — no extra configuration required.
+
+## Customizing Indicators
+
+`nb` uses emoji characters called **indicators** to represent file types and item states in list views. Every indicator has a corresponding environment variable that you can override in `~/.nbrc`.
+
+### Changing an Indicator
+
+Open `~/.nbrc` with `nb settings edit` and add an export line:
+
+```bash
+# use a star instead of the default pushpin for pinned items
+export NB_INDICATOR_PINNED="✨"
+```
+
+### Disabling an Indicator
+
+Assign an empty string to remove an indicator entirely:
+
+```bash
+export NB_INDICATOR_PINNED=""
+```
+
+### Available Indicators
+
+The full set of indicator variables with their default values:
+
+```bash
+export  NB_INDICATOR_AUDIO="🔉"
+export  NB_INDICATOR_BOOKMARK="🔖"
+export  NB_INDICATOR_DOCUMENT="📄"
+export  NB_INDICATOR_EBOOK="📖"
+export  NB_INDICATOR_ENCRYPTED="🔒"
+export  NB_INDICATOR_FOLDER="📂"
+export  NB_INDICATOR_IMAGE="🌄"
+export  NB_INDICATOR_PINNED="📌"
+export  NB_INDICATOR_TODO="✔️ "
+export  NB_INDICATOR_TODO_DONE="✅"
+export  NB_INDICATOR_VIDEO="📹"
+```
+
+## Shell Prompt Integration
+
+`nb` supports shell prompt themes that display the current notebook name in the terminal prompt context line. The [**astral** Zsh theme](https://github.com/xwmx/astral) is designed to work with `nb` and shows the active notebook name automatically.

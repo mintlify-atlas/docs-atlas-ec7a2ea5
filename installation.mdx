@@ -1,0 +1,204 @@
+---
+title: "Install nb on macOS, Linux, and Windows"
+sidebarTitle: "Installation"
+description: "Install nb via Homebrew, npm, curl, wget, make, bpkg, or basher. Covers tab completion setup, optional dependencies, and updating."
+---
+
+`nb` is a single portable Bash script with minimal requirements. You can install it through a package manager for the most convenient experience, or download it directly when a package manager is not available. On every platform the result is the same: one executable, ready to run.
+
+## Dependencies
+
+### Required
+
+Before installing `nb`, make sure the following are available on your system:
+
+- **[Bash](https://en.wikipedia.org/wiki/Bash_(Unix_shell))** — `nb` is a Bash script. It works perfectly with Zsh, Fish, and any other shell as your primary login shell; the system just needs Bash available.
+- **[Git](https://git-scm.com/)** — used for automatic versioning and sync.
+- **A text editor with command-line support**, such as Vim, Emacs, Visual Studio Code, Sublime Text, Helix, micro, nano, or any other editor you prefer.
+
+### Optional
+
+`nb` checks the environment for additional tools and uses them to enhance the experience whenever they are available. None of these are required for core functionality.
+
+**Recommended optional dependencies:**
+
+| Tool | What it enables |
+|---|---|
+| [`bat`](https://github.com/sharkdp/bat) | Syntax-highlighted note previews |
+| [`ncat`](https://nmap.org/ncat/) or [`socat`](https://www.kali.org/tools/socat/) | Local web browsing interface (`nb browse`) |
+| [`pandoc`](https://pandoc.org/) | Format conversion, Markdown rendering of bookmarked pages |
+| [`rg` (ripgrep)](https://github.com/BurntSushi/ripgrep) | Faster full-text search |
+| [`tig`](https://github.com/jonas/tig) | Visual Git history browsing |
+| [`w3m`](https://en.wikipedia.org/wiki/W3m) | Terminal web browser for `nb browse` |
+
+<Note>
+  On Ubuntu and WSL, run `sudo nb env install` after installing `nb` to automatically install the recommended optional dependencies.
+</Note>
+
+**Also supported for various enhancements:** Ack, `afplay`, `asciidoctor`, The Silver Searcher (`ag`), `catimg`, Chafa, Chromium/Chrome, `eza`, `ffplay`, ImageMagick, `glow`, GnuPG, `highlight`, `imgcat`, `joshuto`, kitty's `icat` kitten, `lowdown`, `lsd`, Links, Lynx, `mdcat`, `mdless`, `mdv`, Midnight Commander (`mc`), `mpg123`, MPlayer, `netcat`, `pdftotext`, Pygments, Ranger, readability-cli, `rga`/ripgrep-all, `sc-im`, `termvisage`, `termpdf.py`, Tidy-Viewer (`tv`), `timg`, vifm, `viu`, VisiData.
+
+---
+
+## Installation Methods
+
+<Tabs>
+  <Tab title="macOS / Homebrew">
+    Installing via [Homebrew](https://brew.sh/) is the recommended method on macOS. It automatically installs the recommended optional dependencies and sets up tab completion for Bash, Zsh, and Fish.
+
+    ```bash
+    brew install xwmx/taps/nb
+    ```
+
+    `nb` is also available in [homebrew-core](https://github.com/Homebrew/homebrew-core). Installing it alongside the `bash` formula is recommended:
+
+    ```bash
+    brew install nb bash
+    ```
+
+    To install the latest development version directly from the repository:
+
+    ```bash
+    brew install xwmx/taps/nb --head
+    ```
+  </Tab>
+  <Tab title="npm">
+    Install via [npm](https://www.npmjs.com/) on Ubuntu, Windows (WSL/MSYS/Cygwin), and anywhere Node.js is available:
+
+    ```bash
+    npm install -g nb.sh
+    ```
+
+    After installation completes, install the completion scripts:
+
+    ```bash
+    sudo "$(which nb)" completions install
+    ```
+
+    On Ubuntu and WSL, also install the optional dependencies:
+
+    ```bash
+    sudo "$(which nb)" env install
+    ```
+
+    <Note>
+      On Windows, [`socat`](https://packages.msys2.org/package/socat) (MSYS or Cygwin) is recommended for the `nb browse` web interface.
+    </Note>
+
+    `nb` is also available under its original package name [`notes.sh`](https://www.npmjs.com/package/notes.sh), which includes an extra `notes` executable wrapping `nb`.
+  </Tab>
+  <Tab title="curl / wget">
+    Download and install `nb` directly using `curl` or `wget`. These one-liners install `nb` to `/usr/local/bin` and set up tab completion:
+
+    ```bash
+    # Install using curl
+    sudo curl -L https://raw.github.com/xwmx/nb/master/nb -o /usr/local/bin/nb &&
+      sudo chmod +x /usr/local/bin/nb &&
+      sudo nb completions install --download
+    ```
+
+    ```bash
+    # Install using wget
+    sudo wget https://raw.github.com/xwmx/nb/master/nb -O /usr/local/bin/nb &&
+      sudo chmod +x /usr/local/bin/nb &&
+      sudo nb completions install --download
+    ```
+
+    **User-only installation** (no `sudo` required) — add `nb` to any directory on your `$PATH`, for example `~/bin`:
+
+    ```bash
+    # Download with curl
+    curl -L https://raw.github.com/xwmx/nb/master/nb -o ~/bin/nb && chmod +x ~/bin/nb
+
+    # Download with wget
+    wget https://raw.github.com/xwmx/nb/master/nb -O ~/bin/nb && chmod +x ~/bin/nb
+    ```
+
+    If you later gain `sudo` access and want to install completions and optional dependencies:
+
+    ```bash
+    sudo nb env install
+    ```
+  </Tab>
+  <Tab title="make">
+    Install from source using [Make](https://en.wikipedia.org/wiki/Make_(software)):
+
+    <Steps>
+      <Step title="Clone the repository">
+        ```bash
+        git clone https://github.com/xwmx/nb.git
+        ```
+      </Step>
+      <Step title="Navigate to the repository root">
+        ```bash
+        cd nb
+        ```
+      </Step>
+      <Step title="Run the install target">
+        ```bash
+        sudo make install
+        ```
+      </Step>
+    </Steps>
+
+    This installs tab completion scripts on all systems and the recommended optional dependencies on Ubuntu and WSL.
+  </Tab>
+  <Tab title="bpkg">
+    Install with [bpkg](https://github.com/bpkg/bpkg), the Bash package manager:
+
+    ```bash
+    bpkg install xwmx/nb
+    ```
+  </Tab>
+  <Tab title="basher">
+    Install with [basher](https://www.basher.it/):
+
+    ```bash
+    basher install xwmx/nb
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Tab Completion
+
+Bash, Fish, and Zsh tab completion is enabled automatically when `nb` is installed via Homebrew, npm (with the `completions install` step), `make`, or the `curl`/`wget` commands shown above.
+
+If completion is not working after installation, run:
+
+```bash
+sudo nb completions install
+```
+
+Or install both completions and optional dependencies together:
+
+```bash
+sudo nb env install
+```
+
+For manual setup instructions, see the [completion installation guide](https://github.com/xwmx/nb/tree/master/etc).
+
+---
+
+## Updating
+
+<Tabs>
+  <Tab title="Package manager (Homebrew / npm)">
+    Use the package manager's standard upgrade command:
+
+    ```bash
+    # Homebrew
+    brew upgrade nb
+
+    # npm
+    npm update -g nb.sh
+    ```
+  </Tab>
+  <Tab title="nb update (all other methods)">
+    When `nb` was installed via `curl`, `wget`, `make`, `bpkg`, or `basher`, update to the latest version with the built-in update command:
+
+    ```bash
+    nb update
+    ```
+  </Tab>
+</Tabs>

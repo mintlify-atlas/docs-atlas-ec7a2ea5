@@ -1,47 +1,250 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with nb in Five Minutes"
+sidebarTitle: "Quickstart"
+description: "Learn the essential nb commands for creating notes, saving bookmarks, searching, and managing notebooks in under five minutes."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+`nb` is designed to feel natural from the first command. The interface is consistent across every operation — add, list, edit, show, search — and most commands have short aliases so common tasks stay fast. This guide walks you through everything you need to go from zero to productive in a single session.
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  <Step title="Install nb">
+    The quickest way to get `nb` running is via Homebrew on macOS or npm everywhere else:
 
     ```bash
-    npm install your-package
+    # macOS
+    brew install xwmx/taps/nb
+
+    # npm (Linux, Windows WSL, and others)
+    npm install -g nb.sh
+    ```
+
+    For additional methods including `curl`, `wget`, and `make`, see the [Installation guide](/installation).
+  </Step>
+
+  <Step title="Run nb for the first time">
+    Simply run `nb` with no arguments:
+
+    ```bash
+    nb
+    ```
+
+    On first run, `nb` creates your **home notebook** at `~/.nb/home/` and initializes it as a Git repository. From that point on, every change you make is automatically committed to local version history.
+
+    ```text
+    home
+    ----
+    0 notes.
+    Add a note:
+      nb add
+    TIP: Use `nb help` to see all subcommands.
+    ```
+
+    <Note>
+      Notebooks and notes are global by default — they live at `~/.nb` and are accessible from any working directory.
+    </Note>
+  </Step>
+
+  <Step title="Add your first note">
+    Use `nb add` (shortcut: `nb a`) to create notes in several ways:
+
+    ```bash
+    # Open a new blank note in your text editor
+    nb add
+
+    # Create a note instantly from a string (no editor opened)
+    nb add "This is my first note."
+
+    # Create a note with a title
+    nb add --title "Meeting Notes"
+
+    # Create a note with a title and content
+    nb add --title "Ideas" --content "Write down everything."
+    ```
+
+    When you add a note with content, `nb` confirms immediately:
+
+    ```text
+    Added: [1] 20200101000000.md
+    ```
+
+    You can also pipe content directly into `nb add`:
+
+    ```bash
+    echo "Note content." | nb add
     ```
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+
+  <Step title="List your notes">
+    Running `nb` or `nb ls` lists everything in the current notebook:
 
     ```bash
-    your-cli init
+    nb
+    # or
+    nb ls
+    ```
+
+    ```text
+    home
+    ----
+    [3] Example Title
+    [2] Sample Title
+    [1] Demo Title
+    ```
+
+    Each note is shown with its **id**, **filename** (or title when one is defined), and a content excerpt. Notes are listed in order of last modification.
+  </Step>
+
+  <Step title="Edit a note">
+    Use `nb edit` (shortcut: `nb e`) followed by an id, filename, or title:
+
+    ```bash
+    # Edit note with id 1
+    nb edit 1
+
+    # Same using the shortcut alias
+    nb e 1
+
+    # Edit by filename
+    nb e example.md
+
+    # Edit by title
+    nb e "Meeting Notes"
+    ```
+
+    `nb` opens the note in your `$EDITOR`. After you save and close, the change is automatically committed to Git.
+  </Step>
+
+  <Step title="View a note">
+    Use `nb show` (shortcut: `nb s`) to inspect a note:
+
+    ```bash
+    # Open note 1 in the pager
+    nb show 1
+
+    # Print note 1 directly to the terminal
+    nb show 1 --print
+
+    # Using the shortcut alias
+    nb s 1
+    ```
+
+    `nb show` renders Markdown with syntax highlighting when `bat` or another supported viewer is installed.
+  </Step>
+
+  <Step title="Search your notes">
+    Use `nb search` (shortcut: `nb q`) to run a full-text search across all notes and cached bookmark content:
+
+    ```bash
+    # Search for a phrase
+    nb search "example query"
+
+    # Using the shortcut alias
+    nb q "example query"
+    ```
+
+    Example output:
+
+    ```text
+    [3] example.md "Example Title"
+    ---------------------------------
+    3: Example content with example query inside.
+    ```
+
+    You can also search by tag:
+
+    ```bash
+    # Search for items tagged with #tag1
+    nb q --tag tag1
+
+    # Using a hashtag argument directly
+    nb q \#tag1
     ```
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+
+  <Step title="Save a bookmark">
+    Pass any URL as the first argument to `nb` to create a bookmark:
 
     ```bash
-    your-cli start
+    nb https://example.com
+    ```
+
+    `nb` fetches the page, extracts the title, description, and content, and saves everything as a structured Markdown file:
+
+    ```markdown
+    # Example Title (example.com)
+
+    <https://example.com>
+
+    ## Description
+
+    Example description.
+
+    ## Content
+
+    Example Title
+    =============
+
+    This domain is for use in illustrative examples...
+    ```
+
+    The cached content is indexed for full-text search with `nb q`, viewable in a local browser with `nb browse`, and readable in any text editor like any other note.
+  </Step>
+
+  <Step title="Sync with a Git remote">
+    To back up or sync your notebook across machines, add a remote and sync:
+
+    ```bash
+    # Add a remote to the current notebook
+    nb remote set https://github.com/example/notes.git
+
+    # Sync (push and pull) the current notebook
+    nb sync
+    ```
+
+    `nb` automatically commits every change, so `nb sync` just pushes local commits and pulls any remote changes. Enable automatic syncing with:
+
+    ```bash
+    nb set auto_sync true
     ```
   </Step>
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+---
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+## Shortcut Aliases Reference
+
+`nb` provides short aliases for the most common commands. Once you learn them, day-to-day note-taking becomes a single keystroke:
+
+| Shortcut | Full command | What it does |
+|---|---|---|
+| `nb a` | `nb add` | Add a new note or file |
+| `nb e` | `nb edit` | Edit a note in `$EDITOR` |
+| `nb s` | `nb show` | View / print a note |
+| `nb d` | `nb delete` | Delete a note |
+| `nb q` | `nb search` | Full-text search |
+| `nb b` | `nb browse` | Browse in web interface |
+| `nb o` | `nb open` | Open bookmarked URL in browser |
+| `nb p` | `nb peek` | Preview bookmarked URL in terminal browser |
+
+<Tip>
+  Run `nb help` for a full command listing, or `nb help <subcommand>` — for example `nb help add` — for detailed options on any specific command.
 </Tip>
+
+---
+
+## What's Next
+
+<CardGroup cols={2}>
+  <Card title="Notes" icon="file-lines" href="/notes">
+    Deep-dive into creating, organizing, tagging, linking, and managing notes with all available options.
+  </Card>
+  <Card title="Bookmarks" icon="bookmark" href="/bookmarks">
+    Learn how to save, annotate, search, and browse bookmarks including encrypted and tagged collections.
+  </Card>
+  <Card title="Reference Overview" icon="book" href="/reference/overview">
+    Complete reference for every `nb` subcommand, flag, and selector syntax.
+  </Card>
+  <Card title="Configuration" icon="gear" href="/configuration">
+    Customize `nb` with settings for your editor, default format, color theme, sync behavior, and more.
+  </Card>
+</CardGroup>

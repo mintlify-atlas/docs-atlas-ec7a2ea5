@@ -1,0 +1,221 @@
+---
+title: "nb search — Full-Text Search Across Notes"
+sidebarTitle: "nb search"
+description: "nb search performs full-text search using git grep. Supports AND/OR/NOT logic, regex, tag filters, type filters, and cross-notebook search with --all."
+---
+
+`nb search` performs full-text search across notes, bookmarks, and any other text files tracked in a notebook. It is powered by Git's built-in `git grep` tool by default and supports boolean query logic, regular expressions, tag and type filters, and a choice of alternative search backends. Results show matching excerpts with the matched text highlighted.
+
+## Usage
+
+```text
+nb search ([<notebook>:][<folder-path>/][<id> | <filename> | <title>])
+          <query>... [-a | --all] [--and <query>] [--not <query>] [--or <query>]
+          [-l | --list] [--path] [-t <tag1>,<tag2>... | --tag <tag1>,<tag2>...]
+          [-t | --tags] [--type <type> | --<type>] [--utility <name>]
+```
+
+## Options
+
+<ParamField path="<query>" type="string">
+  One or more search terms. When multiple positional query arguments are given, they are combined as AND queries — only items matching **all** of the terms are returned.
+</ParamField>
+
+<ParamField path="-a, --all" type="flag">
+  Search all unarchived notebooks rather than only the current one.
+</ParamField>
+
+<ParamField path="--and <query>" type="string">
+  Add an explicit AND condition. Equivalent to passing an additional positional query. Items must match this term **in addition to** any other queries.
+</ParamField>
+
+<ParamField path="--or <query>" type="string">
+  Add an OR condition. Items matching **any one** of the OR queries are included. Multiple `--or` flags can be chained in a single command.
+</ParamField>
+
+<ParamField path="--not <query>" type="string">
+  Exclude items that match this term from the results, regardless of other query matches.
+</ParamField>
+
+<ParamField path="-l, --list" type="flag">
+  Print only the id, filename, and title for each matching item — no excerpts. Useful for feeding results into other commands.
+</ParamField>
+
+<ParamField path="--path" type="flag">
+  Print the full filesystem path for each matching file instead of the default listing format.
+</ParamField>
+
+<ParamField path="-t, --tag <tag1>,<tag2>..." type="string">
+  Filter results to items that contain the specified tag(s). Accepts a comma-separated list. Multiple `-t` / `--tag` flags are combined as AND conditions.
+</ParamField>
+
+<ParamField path="--tags" type="flag">
+  List all tags found in the current notebook (or the specified notebook/folder) instead of performing a text search.
+</ParamField>
+
+<ParamField path="--type <type>" type="string">
+  Restrict the search to items of a particular type. `<type>` can be a file extension (`md`, `org`, `txt`, etc.) or one of the named types: `archive`, `audio`, `book`, `bookmark`, `document`, `folder`, `image`, `note`, `text`, `video`. The shorthand `--<type>` form (e.g., `--bookmark`) is also accepted.
+</ParamField>
+
+<ParamField path="--utility <name>" type="string">
+  Use an alternative search tool instead of `git grep`. Supported values: `rga`, `rg`, `ag`, `ack`, `grep`.
+</ParamField>
+
+## Shortcut Alias
+
+```bash
+nb q <query>
+```
+
+## Examples
+
+<CodeGroup>
+
+```bash Basic search
+# Search the current notebook for "example query"
+nb search "example query"
+
+# Search using the shortcut alias
+nb q "example query"
+
+# Search a specific notebook
+nb search example: "example query"
+
+# Search a specific folder within a notebook
+nb search example:notes/ "project plan"
+```
+
+```bash Boolean logic — AND
+# AND: both terms must be present (positional arguments)
+nb search "Example" "Demo"
+
+# AND: explicit flag form
+nb search "Example" --and "Demo"
+
+# AND + NOT: match "Example" and "Sample" but exclude "Demo"
+nb search "Example" --and "Sample" --not "Demo"
+```
+
+```bash Boolean logic — OR
+# OR: using a regex pipe (items matching either term)
+nb search "Example|Sample"
+
+# OR: using the --or flag
+nb search "Example" --or "Sample"
+```
+
+```bash Cross-notebook search
+# Search all unarchived notebooks
+nb search "example query" --all
+
+# Search all notebooks and list matching items only
+nb search "example query" --all --list
+
+# Shortcut form
+nb q -la "example query"
+```
+
+```bash Regular expressions
+# Phone-number pattern
+nb search "\d\d\d-\d\d\d\d"
+
+# Case-insensitive pattern for headings starting with "Project"
+nb search "^# Project"
+
+# URLs in bookmarks
+nb search "https://github.com"
+```
+
+```bash Tag filtering
+# Search for items tagged with "research"
+nb search --tag research
+
+# Multiple tags (AND — items must have both)
+nb search --tag tag1 -t tag2
+
+# List all tags in the current notebook
+nb search --tags
+```
+
+```bash Type filtering
+# Search only Markdown notes
+nb search "example" --type md
+
+# Search only bookmarks
+nb search "example" --bookmark
+
+# Search only documents (PDF, Word, OpenOffice)
+nb search "example" --document
+```
+
+```bash Output format
+# List format (id + filename + title, no excerpt)
+nb search "example" --list
+
+# Print full paths instead of listing format
+nb search "example" --path
+```
+
+```bash Alternative search backends
+# Use ripgrep instead of git grep
+nb search "example" --utility rg
+
+# Use the Silver Searcher
+nb search "example" --utility ag
+
+# Use standard grep
+nb search "example" --utility grep
+```
+
+</CodeGroup>
+
+## Search Backends
+
+By default `nb search` uses `git grep`, which is always available because every notebook is a git repository. For additional capabilities — such as searching inside PDFs or binary files — you can install and select an alternative tool:
+
+| Backend | Flag value | Homepage |
+|---|---|---|
+| `git grep` (default) | *(built-in)* | Always available |
+| `rga` (ripgrep-all) | `--utility rga` | https://github.com/phiresky/ripgrep-all |
+| `rg` (ripgrep) | `--utility rg` | https://github.com/BurntSushi/ripgrep |
+| `ag` (Silver Searcher) | `--utility ag` | https://github.com/ggreer/the_silver_searcher |
+| `ack` | `--utility ack` | https://beyondgrep.com/ |
+| `grep` | `--utility grep` | https://en.wikipedia.org/wiki/Grep |
+
+<Tip>
+  `rga` (ripgrep-all) can search inside PDFs, Word documents, EPUBs, and other
+  binary formats in addition to plain text, making it the most powerful option
+  when your notebook contains mixed file types.
+</Tip>
+
+## How Multiple Query Terms Work
+
+<Note>
+  Multiple positional arguments behave as AND: `nb search "foo" "bar"` returns
+  only items that contain both "foo" **and** "bar". The `--and`, `--or`, and
+  `--not` flags give you explicit control over how terms are combined, and all
+  four mechanisms can be mixed in a single command.
+</Note>
+
+```bash
+# Matches items that contain "Alpha" AND "Beta" but NOT "Gamma"
+nb search "Alpha" --and "Beta" --not "Gamma"
+
+# Matches items that contain "Alpha" OR "Delta"
+nb search "Alpha" --or "Delta"
+```
+
+## Searching Tags
+
+Tags in `nb` are written as `#hashtag` inside note content. The `--tag` / `-t` option searches for these inline tags:
+
+```bash
+# Find all notes tagged #project
+nb search --tag project
+
+# Find notes tagged both #project and #2024
+nb search --tag project,2024
+
+# List every tag used across the current notebook
+nb search --tags
+```

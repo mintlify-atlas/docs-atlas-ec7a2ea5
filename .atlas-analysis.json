@@ -1,0 +1,140 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "nb",
+  "projectDescription": "A single portable shell script for command-line and local web note-taking, bookmarking, and archiving with Git versioning, encryption, tagging, search, Pandoc conversion, and more.",
+  "theme": "palm",
+  "primaryColor": "#3d7d9a",
+  "lightColor": "#e8f4f8",
+  "darkColor": "#1a3a4a",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "notes",
+              "bookmarks",
+              "todos-and-tasks",
+              "search-and-filtering",
+              "notebooks-and-folders"
+            ]
+          },
+          {
+            "group": "Organization",
+            "pages": [
+              "tagging",
+              "linking",
+              "pinning",
+              "browsing"
+            ]
+          },
+          {
+            "group": "Data & Sync",
+            "pages": [
+              "git-sync",
+              "import-export",
+              "revision-history",
+              "encryption"
+            ]
+          },
+          {
+            "group": "Customization",
+            "pages": [
+              "configuration",
+              "color-themes",
+              "plugins"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "Command Reference",
+            "pages": [
+              "reference/overview",
+              "reference/add",
+              "reference/edit-show-delete",
+              "reference/search",
+              "reference/notebooks",
+              "reference/browse",
+              "reference/bookmark",
+              "reference/todos",
+              "reference/settings",
+              "reference/sync-git"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "reference/selectors",
+              "reference/metadata",
+              "reference/variables",
+              "reference/plugin-api"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Plain text note-taking in Markdown, Org, LaTeX, AsciiDoc, and more",
+    "Powerful bookmarking with full-text search of cached page content",
+    "Git-backed automatic versioning and remote sync",
+    "Local web browsing interface via `nb browse`",
+    "Todos and tasks with due dates, descriptions, and completion tracking",
+    "Tagging, wiki-style linking, and Zettelkasten support",
+    "Password-protected encrypted notes and bookmarks",
+    "Pandoc-backed import/export to many document formats",
+    "Global and local notebooks with folder organization",
+    "Extensible plugin system with Bash shell scripting",
+    "Customizable color themes",
+    "Interactive shell mode",
+    "Single portable script — no dependencies beyond Bash and Git"
+  ],
+  "publicApiSurface": [
+    "nb add",
+    "nb edit",
+    "nb show",
+    "nb delete",
+    "nb list / nb ls",
+    "nb search (nb q)",
+    "nb bookmark",
+    "nb browse",
+    "nb todo",
+    "nb todos",
+    "nb tasks",
+    "nb do / nb undo",
+    "nb notebooks",
+    "nb folders",
+    "nb import",
+    "nb export",
+    "nb sync",
+    "nb git",
+    "nb history",
+    "nb pin / nb unpin",
+    "nb move",
+    "nb copy",
+    "nb settings (nb set)",
+    "nb plugins",
+    "nb shell",
+    "nb init",
+    "nb remote",
+    "nb status",
+    "nb env",
+    "nb update",
+    "nb help",
+    "nb version"
+  ]
+}

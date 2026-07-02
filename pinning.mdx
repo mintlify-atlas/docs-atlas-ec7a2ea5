@@ -1,0 +1,151 @@
+---
+title: "Pinning Items to the Top of nb Lists"
+sidebarTitle: "Pinning"
+description: "nb pin keeps important notes, bookmarks, and todos at the top of listings. Configure pin behavior with NB_PINNED_PATTERN for custom pinning strategies."
+---
+
+Pinning lets you promote the items that matter most — a daily note, an active project reference, or a high-priority todo — so they always appear at the top of every listing. Pinned items are marked with a 📌 indicator in `nb`, `nb ls`, and `nb browse`, making them impossible to miss no matter how many other items are in the notebook.
+
+## Pinning and Unpinning Items
+
+Use `nb pin` to pin an item and `nb unpin` to remove the pin. Pass the item's ID, filename, or title as the selector.
+
+<Steps>
+  <Step title="Start with a normal listing">
+    ```bash
+    ❯ nb
+    home
+    ----
+    [5] Title Five
+    [4] Title Four
+    [3] Title Three
+    [2] Title Two
+    [1] Title One
+    ```
+  </Step>
+  <Step title="Pin two items">
+    ```bash
+    ❯ nb pin 4
+    Pinned: [4] four.md "Title Four"
+
+    ❯ nb pin 1
+    Pinned: [1] one.md "Title One"
+    ```
+  </Step>
+  <Step title="Pinned items appear first">
+    ```bash
+    ❯ nb
+    home
+    ----
+    [4] 📌 Title Four
+    [1] 📌 Title One
+    [5] Title Five
+    [3] Title Three
+    [2] Title Two
+    ```
+  </Step>
+  <Step title="Unpin an item">
+    ```bash
+    ❯ nb unpin 4
+    Unpinned: [4] four.md "Title Four"
+
+    ❯ nb
+    home
+    ----
+    [1] 📌 Title One
+    [5] Title Five
+    [4] Title Four
+    [3] Title Three
+    [2] Title Two
+    ```
+  </Step>
+</Steps>
+
+Pinned items remain at the top in `nb browse` as well, so they are equally prominent when navigating in a terminal or GUI browser.
+
+## How Pinning Works: The `.pindex` File
+
+When you pin an item, `nb` records it in a `.pindex` file stored in the same notebook or folder. This plain-text file lists the filenames of pinned items. Because `.pindex` lives alongside your notes and is tracked by Git, pinned state is preserved across machines and clones.
+
+<Note>
+  The `.pindex` file is managed automatically by `nb pin` and `nb unpin`. You do not need to edit it by hand.
+</Note>
+
+## Pattern-Based Pinning with `NB_PINNED_PATTERN`
+
+For a more dynamic approach, `nb` can be configured to treat any item matching a search pattern as pinned. Set the `$NB_PINNED_PATTERN` environment variable in your `~/.nbrc` file to the desired tag or pattern.
+
+To pin all items tagged with `#pinned`:
+
+```bash
+export NB_PINNED_PATTERN="#pinned"
+```
+
+With this setting, any note, bookmark, or todo that contains `#pinned` will automatically appear at the top of listings — no manual `nb pin` command required. To tag an item for automatic pinning:
+
+```bash
+nb add --title "Daily Note" --tags pinned "Today's priorities."
+```
+
+<Tip>
+  Pattern-based pinning is ideal for workflows where the "pinned" status should travel with the content itself. Tagging with `#pinned` means the item floats to the top on every machine that has `NB_PINNED_PATTERN` configured.
+</Tip>
+
+## Customizing the Pin Indicator
+
+All indicator icons in `nb` are configurable. To use a different character for the pin indicator, set `$NB_INDICATOR_PINNED` in your `~/.nbrc`:
+
+```bash
+export NB_INDICATOR_PINNED="💖"
+```
+
+```bash
+❯ nb
+home
+----
+[1] 💖 Title One
+[5] Title Five
+[4] Title Four
+[3] Title Three
+[2] Title Two
+```
+
+## Use Case Examples
+
+<CardGroup cols={2}>
+  <Card title="Daily Note" icon="calendar">
+    Pin your daily log or journal entry each morning so it's always the first item in your home notebook.
+
+    ```bash
+    nb pin 7
+    ```
+  </Card>
+  <Card title="Reference Document" icon="book-open">
+    Keep a cheat sheet or style guide pinned in a project notebook for quick access while working.
+
+    ```bash
+    nb pin project:1
+    ```
+  </Card>
+  <Card title="Active Todo" icon="check">
+    Pin the most urgent todo so it stays visible at the top of the list until it's done.
+
+    ```bash
+    nb pin 3
+    # when complete:
+    nb unpin 3
+    ```
+  </Card>
+  <Card title="Tag-Based Pinning" icon="tag">
+    Use `NB_PINNED_PATTERN` to automatically pin anything tagged `#active`, keeping your workflow self-organizing.
+
+    ```bash
+    # in ~/.nbrc
+    export NB_PINNED_PATTERN="#active"
+    ```
+  </Card>
+</CardGroup>
+
+<Note>
+  To move an item to the top of the list temporarily without committing a persistent pin, see the `bump` plugin.
+</Note>

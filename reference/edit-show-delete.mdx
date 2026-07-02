@@ -1,0 +1,388 @@
+---
+title: "nb edit, show, and delete — View and Modify Notes"
+sidebarTitle: "edit / show / delete"
+description: "nb edit opens notes in your editor. nb show prints or renders content. nb delete removes items. All accept notebook:folder/id selectors."
+---
+
+Three commands form the core read-modify-remove loop in `nb`: `edit` opens an item for interactive or programmatic modification, `show` displays or queries item metadata, and `delete` permanently removes one or more items. All three accept the same flexible selector format — numeric ID, filename, title, or a fully-qualified `notebook:folder/id` path.
+
+---
+
+## `nb edit`
+
+Open a note in `$EDITOR`, or append, prepend, or overwrite its content programmatically without ever leaving the terminal.
+
+### Usage
+
+```text
+nb edit ([<notebook>:][<folder-path>/][<id> | <filename> | <title>])
+        [-c <content> | --content <content>] [--edit]
+        [-e <editor> | --editor <editor>] [-l | --last] [--overwrite]
+        [--prepend]
+```
+
+### Options
+
+<ParamField path="-c, --content <content>" type="string">
+  Append `<content>` to the file without opening the editor. Useful for quick updates or scripted edits. Combine with `--edit` to also open the editor after appending.
+</ParamField>
+
+<ParamField path="--overwrite" type="flag">
+  Replace the entire file content with the value passed to `--content` or received on stdin, instead of appending.
+</ParamField>
+
+<ParamField path="--prepend" type="flag">
+  Insert `<content>` or stdin before existing file content, rather than appending.
+</ParamField>
+
+<ParamField path="-e, --editor <editor>" type="string">
+  Open the note with a specific editor, overriding the `$EDITOR` environment variable for this invocation.
+</ParamField>
+
+<ParamField path="-l, --last" type="flag">
+  Edit the most recently modified item in the current notebook, without needing to specify an identifier.
+</ParamField>
+
+<ParamField path="--edit" type="flag">
+  Open the note in `$EDITOR` even when content is supplied via `--content` or stdin. Without this flag, piped or `--content` input is appended silently.
+</ParamField>
+
+### Shortcut Alias
+
+```bash
+nb e <identifier>
+```
+
+### Examples
+
+<CodeGroup>
+
+```bash Opening in editor
+# Open note 3 in $EDITOR
+nb edit 3
+
+# Open by filename
+nb edit example.md
+
+# Open by title
+nb edit "A Document Title"
+
+# Open note 12 in the "example" notebook
+nb edit example:12
+
+# Open using the shortcut alias
+nb e 3
+nb 3 e
+```
+
+```bash Appending and modifying content
+# Append content to note 1 without opening the editor
+echo "Content to append." | nb edit 1
+
+# Append via --content flag
+nb edit 3 --content "Additional paragraph."
+
+# Prepend content
+nb edit 3 --prepend --content "# New Heading\n\n"
+
+# Overwrite the entire file
+nb edit 3 --overwrite --content "Fresh start."
+```
+
+```bash Editor selection and last item
+# Open note 5 with a specific editor
+nb edit 5 --editor vim
+
+# Edit the most recently modified note
+nb edit --last
+```
+
+</CodeGroup>
+
+<Note>
+  Non-text files (images, PDFs, etc.) are opened using your system's preferred
+  application for that file type rather than a text editor.
+</Note>
+
+---
+
+## `nb show`
+
+Display a note in the pager, print it to stdout, render it to HTML, or query specific metadata fields without opening the full content.
+
+### Usage
+
+```text
+nb show ([<notebook>:][<folder-path>/][<id> | <filename> | <title>])
+        [[-a | --added] | [--authors] | [-b | --browse] | --filename | --id |
+        --info-line | --path | [-p | --print] | --relative-path | [-r |
+        --render] | --title | --type [<type>] | [-u | --updated]] [--no-color]
+nb show <notebook>
+```
+
+### Options
+
+<ParamField path="-p, --print" type="flag">
+  Print the note content directly to stdout instead of opening it in the pager (`less` or `$PAGER`).
+</ParamField>
+
+<ParamField path="-r, --render" type="flag">
+  Use Pandoc to convert the note to HTML and display it in a terminal web browser (`w3m` or `links`). Ignored if neither Pandoc nor a browser is available.
+</ParamField>
+
+<ParamField path="--path" type="flag">
+  Print the full filesystem path of the item.
+</ParamField>
+
+<ParamField path="--relative-path" type="flag">
+  Print the item's path relative to the notebook root.
+</ParamField>
+
+<ParamField path="--filename" type="flag">
+  Print the filename of the item.
+</ParamField>
+
+<ParamField path="--title" type="flag">
+  Print the title of the item.
+</ParamField>
+
+<ParamField path="--id" type="flag">
+  Print the numeric id of the item.
+</ParamField>
+
+<ParamField path="--info-line" type="flag">
+  Print the id, filename, and title on one line — the same format used in listings.
+</ParamField>
+
+<ParamField path="-a, --added" type="flag">
+  Print the date and time when the item was first added.
+</ParamField>
+
+<ParamField path="-u, --updated" type="flag">
+  Print the date and time of the last recorded change.
+</ParamField>
+
+<ParamField path="--authors" type="flag">
+  List the git commit authors who have contributed to the item.
+</ParamField>
+
+<ParamField path="--type [<type>]" type="string">
+  Print the file extension. When `<type>` is provided, returns success (exit 0) if the item matches that type, error (exit 1) if not. Accepted types: `archive`, `audio`, `bookmark`, `document`, `folder`, `image`, `text`, `video`, or a file extension.
+</ParamField>
+
+<ParamField path="-b, --browse" type="flag">
+  Open the item using `nb browse` in a terminal web browser.
+</ParamField>
+
+<ParamField path="--no-color" type="flag">
+  Show the item without syntax highlighting.
+</ParamField>
+
+### Shortcut Alias
+
+```bash
+nb s <identifier>
+```
+
+### Examples
+
+<CodeGroup>
+
+```bash Displaying content
+# Open note 1 in the pager
+nb show 1
+
+# Print note content to stdout
+nb show example.md --print
+
+# Print without color highlighting
+nb show "A Document Title" --print --no-color
+
+# Render Markdown to HTML in terminal browser
+nb show example.md --render
+
+# Use the shortcut alias
+nb s 1
+nb 1 s
+nb s example:12
+```
+
+```bash Querying metadata
+# Print the full path
+nb show 3 --path
+
+# Print just the filename
+nb show 3 --filename
+
+# Print the title
+nb show 3 --title
+
+# Print the numeric id
+nb show 3 --id
+
+# Print the id, filename, and title together
+nb show 3 --info-line
+
+# Print when the item was added
+nb show 3 --added
+
+# Print when the item was last changed
+nb show 3 --updated
+
+# List commit authors for a note
+nb show 3 --authors
+```
+
+```bash Type checks
+# Print the file extension
+nb show example.md --type
+
+# Check whether item 5 is a bookmark (exit 0 = yes, exit 1 = no)
+nb show 5 --type bookmark
+```
+
+</CodeGroup>
+
+<Tip>
+  Use `nb show --path` in scripts to get the absolute path of a note for use
+  with external tools: `cat "$(nb show 3 --path)"`.
+</Tip>
+
+---
+
+## `nb delete`
+
+Permanently remove one or more items. By default, `nb delete` prompts for confirmation before removing anything.
+
+### Usage
+
+```text
+nb delete ([<notebook>:][<folder-path>/][<id> | <filename> | <title>])...
+          [-f | --force]
+```
+
+### Options
+
+<ParamField path="-f, --force" type="flag">
+  Skip the confirmation prompt and delete immediately. Required for non-interactive or scripted use.
+</ParamField>
+
+### Shortcut Aliases
+
+```bash
+nb d <identifier>
+nb - <identifier>
+```
+
+Additional aliases: `nb rm`, `nb trash`
+
+### Examples
+
+<CodeGroup>
+
+```bash Basic deletion
+# Delete note 3 (prompts for confirmation)
+nb delete 3
+
+# Delete by filename
+nb delete example.md
+
+# Delete by title
+nb delete "A Document Title"
+
+# Delete without confirmation prompt
+nb delete 3 --force
+```
+
+```bash Notebook-scoped deletion
+# Delete item 12 in the "example" notebook
+nb example:delete 12
+nb delete example:12
+
+# Using shortcut aliases
+nb d 3
+nb 3 d
+nb d example:12
+nb example:12 d
+nb - example:123
+```
+
+```bash Deleting multiple items
+# Delete items 3, 7, and 12 at once
+nb delete 3 7 12 --force
+```
+
+</CodeGroup>
+
+<Warning>
+  Deletion is permanent within the filesystem, but because every notebook is a
+  git repository, you can recover deleted items with `nb history` and standard
+  git tools (`nb git log`, `nb git checkout`).
+</Warning>
+
+---
+
+## `nb move` and `nb copy`
+
+While not strictly viewing or editing commands, `move` and `copy` are the other two item-manipulation commands that complete the lifecycle alongside `edit`, `show`, and `delete`.
+
+### `nb move`
+
+Move or rename an item, change its file type, or relocate it to another notebook or folder. `nb rename` is an alias.
+
+```text
+nb move ([<notebook>:][<folder-path>/][<id> | <filename> | <title>])
+        ([<notebook>:][<path>] | --reset | --to-bookmark | --to-note |
+        --to-title | --to-todo) [-f | --force]
+```
+
+| Option | Effect |
+|---|---|
+| `--reset` | Reset the filename to a last-modified timestamp |
+| `--to-bookmark` | Convert to a bookmark (`.bookmark.md` extension) |
+| `--to-note` | Convert a bookmark back to a plain Markdown note (`.md`) |
+| `--to-title` | Set the filename from the note's title |
+| `--to-todo` | Convert to a todo (`.todo.md` extension) |
+| `-f, --force` | Skip the confirmation prompt |
+
+Shortcut alias: `nb mv`
+
+```bash
+# Rename "example.md" to "sample.org"
+nb move example.md sample.org
+
+# Rename note 3 to "New Name.md"
+nb rename 3 "New Name"
+
+# Change only the file extension of note 5 to .org
+nb rename 5 .org
+
+# Move note 12 into "Sample Folder" in the "demo" notebook
+nb move example:12 demo:Sample\ Folder/
+
+# Convert a bookmark to a plain note
+nb rename 3 --to-note
+
+# Convert note 3 to a todo
+nb rename 3 --to-todo
+```
+
+### `nb copy`
+
+Duplicate an item in place or to another location. `nb duplicate` is an alias.
+
+```text
+nb copy ([<notebook>:][<folder-path>/][<id> | <filename> | <title>])
+        [[<notebook>:][<folder-path>/]<filename>]
+```
+
+```bash
+# Duplicate item 321 in the current notebook
+nb copy 321
+
+# Copy item 456 to the "example" notebook
+nb copy 456 example:
+
+# Copy a file to a new location
+nb copy sample/demo.md
+```

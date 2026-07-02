@@ -1,0 +1,343 @@
+---
+title: "Saving and Searching Web Bookmarks with nb"
+sidebarTitle: "Bookmarks"
+description: "nb bookmarks download page content, extract metadata, and save structured Markdown files for full-text offline search, tagging, and browsing."
+---
+
+When you bookmark a URL with `nb`, it does much more than save a link. `nb` fetches the page, extracts the title and description, converts the HTML body to Markdown (when [Pandoc](https://pandoc.org/) is available), cleans up the markup (when [readability-cli](https://gitlab.com/gardenappl/readability-cli) is installed), and stores everything in a structured plain-text Markdown file alongside your notes. The result is a searchable, offline archive of every page you bookmark — no account required, no vendor lock-in.
+
+## Creating Bookmarks
+
+Pass a URL as the first argument to `nb` to create a bookmark immediately:
+
+```bash
+nb https://example.com
+```
+
+`nb` auto-generates a structured Markdown file from the page:
+
+```markdown
+# Example Title (example.com)
+
+<https://example.com>
+
+## Description
+
+Example description.
+
+## Content
+
+Example Title
+=============
+
+This domain is for use in illustrative examples in documents. You may
+use this domain in literature without prior coordination or asking for
+permission.
+```
+
+You can also use the explicit `nb bookmark` subcommand (aliases: `nb bk`, `nb bm`):
+
+```bash
+nb bookmark https://example.com
+```
+
+<Note>
+Many shells automatically escape special characters in URLs. If a URL with anchors or query strings is being truncated, wrap it in quotes: `nb "https://example.com#sample-anchor"`.
+</Note>
+
+### Bookmark Multiple URLs at Once
+
+Pass multiple URLs in a single command — any additional options are reused for each bookmark:
+
+```bash
+nb https://example.com https://example.net --tags tag1,tag2 --filename example
+```
+
+### Adding a Title
+
+Override the auto-detected title with `--title`:
+
+```bash
+nb https://example.com --title "My Custom Title"
+```
+
+### Adding Tags
+
+Use `--tags <tag1>,<tag2>...` (`-t`) to attach [#hashtags](#) to the bookmark. Tags are placed in a `## Tags` section:
+
+```bash
+nb https://example.com --tags tag1,tag2
+```
+
+```markdown
+## Tags
+
+#tag1 #tag2
+```
+
+### Adding a Quote
+
+Capture a specific excerpt from the page with `--quote` (`-q`). The text is formatted as a Markdown blockquote in a `## Quote` section:
+
+```bash
+nb https://example.com --quote "Example quote line one.
+
+Example quote line two."
+```
+
+```markdown
+## Quote
+
+> Example quote line one.
+>
+> Example quote line two.
+```
+
+### Adding a Comment
+
+Attach your own notes to the bookmark with `--comment` (`-c`). The text goes into a `## Comment` section:
+
+```bash
+nb https://example.com --comment "Example comment."
+```
+
+### Adding Related Links
+
+Link to other bookmarks, notes, or external URLs with `--related` (`-r`). Multiple `--related` options can be used and each entry is placed in a `## Related` section:
+
+```bash
+nb https://example.com --related example:123 -r https://example.net
+```
+
+```markdown
+## Related
+
+- [[example:123]]
+- <https://example.net>
+```
+
+### Encrypting Bookmarks
+
+Add `--encrypt` (`-e`) to create a password-protected bookmark:
+
+```bash
+nb https://example.com --encrypt
+```
+
+Encrypted bookmarks require a password before they can be viewed, opened, or searched.
+
+### Skipping the Page Request
+
+Use `--no-request` to create a bookmark without fetching the remote page. This saves a minimal bookmark file with just the URL:
+
+```bash
+nb https://example.com --no-request
+```
+
+---
+
+## Bookmark File Format
+
+Bookmarks are identified by the `.bookmark.md` extension. The bookmarked URL must appear as the first URL in the file, enclosed in angle brackets. A full bookmark file looks like:
+
+```markdown
+# Example Title (example.com)
+
+<https://example.com>
+
+## Description
+
+Example description.
+
+## Quote
+
+> A relevant quote from the page.
+
+## Comment
+
+My personal notes about this page.
+
+## Related
+
+- [[example:123]]
+- <https://example.net>
+
+## Tags
+
+#tag1 #tag2
+
+## Content
+
+Example Title
+=============
+
+Page body converted to Markdown.
+```
+
+You can create a minimal valid bookmark by hand with `nb add`:
+
+```bash
+nb add example.bookmark.md --content "<https://example.com>"
+```
+
+---
+
+## Listing Bookmarks
+
+`nb bookmark` (aliases: `nb bk`, `nb bm`) lists only bookmarks with a helpful add-prompt header:
+
+```bash
+nb bookmark
+# Add: nb <url> Help: nb help bookmark
+# ------------------------------------
+# [3] 🔖 🔒 example.bookmark.md.enc
+# [2] 🔖 Bookmark Two (example.com)
+# [1] 🔖 Bookmark One (example.com)
+```
+
+Filter the bookmark list by passing a search term:
+
+```bash
+nb bookmark list two
+# [2] 🔖 Bookmark Two (example.com)
+```
+
+Bookmarks also appear in the general `nb` / `nb ls` list alongside notes. To see only bookmarks there, use `--type bookmark` or `--bookmark`:
+
+```bash
+nb --type bookmark
+nb --bookmark
+```
+
+Because `nb` saves the domain in each bookmark title, filtering by domain is straightforward:
+
+```bash
+nb example.com
+# [7] 🔖 Bookmark Three (example.com)
+# [1] 🔖 Bookmark One (example.com)
+```
+
+---
+
+## Opening Bookmarks
+
+`nb` provides three ways to open a bookmark, depending on whether you want a GUI browser, a terminal browser, or just the raw URL.
+
+<Tabs>
+  <Tab title="GUI Browser (nb open)">
+    [`nb open`](#) (shortcut: `nb o`) opens the bookmarked URL in your system's primary web browser:
+
+    ```bash
+    # open bookmark by id
+    nb open 3
+    nb o 3
+
+    # open bookmark in a specific notebook
+    nb open example:12
+    nb example:12 open
+    ```
+  </Tab>
+  <Tab title="Terminal Browser (nb peek)">
+    [`nb peek`](#) (shortcut: `nb p`, alias: `nb preview`) opens the URL in a terminal browser such as w3m, Links, or Lynx:
+
+    ```bash
+    # peek at bookmark by id
+    nb peek 3
+    nb p 3
+
+    # peek at a bookmark in a specific notebook
+    nb peek example:12
+
+    # specify the terminal browser for a single command
+    BROWSER=links nb 12 peek
+    ```
+
+    Set your preferred terminal browser with the `$BROWSER` environment variable in `~/.bashrc` or `~/.zshrc`:
+
+    ```bash
+    export BROWSER=lynx
+    ```
+  </Tab>
+  <Tab title="Raw URL">
+    Print just the URL with `nb bookmark url`:
+
+    ```bash
+    nb bookmark url 3
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+`nb open` and `nb peek` automatically check whether the URL is still valid. If the page has been removed, `nb` can check the [Internet Archive Wayback Machine](https://archive.org/web/) for an archived copy.
+</Note>
+
+---
+
+## Viewing and Editing Bookmarks
+
+Use `nb show` and `nb edit` to view or modify bookmark files the same way you would any other note:
+
+```bash
+# view bookmark file with syntax highlighting
+nb show 3
+
+# render bookmark as HTML in terminal browser
+nb show 3 --render
+
+# edit the bookmark file
+nb edit 3
+```
+
+`nb show <id> --render` displays the full bookmark — all sections and the cached page content — as a cleaned-up HTML page in your terminal browser.
+
+---
+
+## Searching Bookmarks
+
+Full-text search covers the cached page content stored inside each bookmark file. Use `nb search` / `nb q` or the `bookmark search` shorthand:
+
+```bash
+# search current notebook
+nb search "example query"
+
+# search only bookmarks
+nb search "example query" --type bookmark
+
+# using the bookmark search alias
+nb bookmark search "example query"
+```
+
+Search output includes the matching line numbers and content:
+
+```text
+[10] 🔖 example.bookmark.md "Example Bookmark (example.com)"
+------------------------------------------------------------
+5:Lorem ipsum example query.
+```
+
+Search for tagged bookmarks:
+
+```bash
+nb search --tag tag1
+nb q -t tag1
+nb q \#tag1
+```
+
+---
+
+## Quick Reference
+
+<CardGroup cols={2}>
+  <Card title="Create" icon="bookmark">
+    `nb <url>`, `nb bookmark <url>`, `nb bk`, `nb bm`
+  </Card>
+  <Card title="List" icon="list">
+    `nb bookmark`, `nb bookmark list`, `nb --bookmark`
+  </Card>
+  <Card title="Open" icon="arrow-up-right-from-square">
+    `nb open`, `nb o`
+  </Card>
+  <Card title="Peek" icon="terminal">
+    `nb peek`, `nb p`, `nb preview`
+  </Card>
+</CardGroup>

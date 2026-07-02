@@ -1,0 +1,226 @@
+---
+title: "nb add — Create Notes, Bookmarks, Todos, and Folders"
+sidebarTitle: "nb add"
+description: "nb add creates new notes, bookmarks, todos, and folders. Supports content flags, encryption, tags, templates, custom filenames, and folder paths."
+---
+
+`nb add` is the primary command for creating new content. It can open an interactive editor for freeform writing, accept content directly from the command line or via stdin, and create specialized items like bookmarks, todos, and nested folders — all within any notebook or subfolder path.
+
+## Usage
+
+```text
+nb add [<notebook>:][<folder-path>/][<filename>] [<content>]
+       [-b | --browse] [-c <content> | --content <content>] [--edit]
+       [-e | --encrypt] [-f <filename> | --filename <filename>]
+       [--folder <folder-path>] [--no-template] [--tags <tag1>,<tag2>...]
+       [--template <template>] [-t <title> | --title <title>] [--type <type>]
+nb add bookmark [<bookmark-options>...]
+nb add folder [<name>]
+nb add todo [<todo-options>...]
+```
+
+## Options
+
+<ParamField path="<content>" type="string">
+  A non-option argument without a file extension is treated as inline note content. `nb` creates the note immediately without opening the editor. If the argument has a file extension, it is treated as a filename instead.
+</ParamField>
+
+<ParamField path="-c, --content <content>" type="string">
+  Provide note content as a flag value. Content is written to the file without opening the editor (use `--edit` to also open the editor).
+</ParamField>
+
+<ParamField path="-t, --title <title>" type="string">
+  Set the note title. When `--title` is present the filename is derived from the title (spaces replaced with underscores) unless `--filename` is also specified.
+</ParamField>
+
+<ParamField path="-f, --filename <filename>" type="string">
+  Set an explicit filename, including extension, for the new note. Overrides the title-derived filename.
+</ParamField>
+
+<ParamField path="--type <type>" type="string">
+  Set the file type for the new note by specifying a file extension (`md`, `org`, `rst`, `txt`, `js`, etc.). Overrides the default extension set by `nb set default_extension`.
+</ParamField>
+
+<ParamField path="--folder <folder-path>" type="string">
+  Create the note inside the folder at `<folder-path>`. The folder must already exist, or use `nb add folder` to create it first.
+</ParamField>
+
+<ParamField path="-e, --encrypt" type="flag">
+  Encrypt the note with a password using AES-256 via OpenSSL (default) or GPG if configured with `nb set encryption_tool`. You will be prompted for a password.
+</ParamField>
+
+<ParamField path="--tags <tag1>,<tag2>..." type="string">
+  Add a comma-separated list of hashtags to the note. Tags are written as `#tag` inside the note content.
+</ParamField>
+
+<ParamField path="--template <template>" type="string">
+  Pre-fill the new note using a template. Accepts either an inline template string or a path to a template file.
+</ParamField>
+
+<ParamField path="--no-template" type="flag">
+  Skip the default template when one has been assigned for the notebook or folder.
+</ParamField>
+
+<ParamField path="--edit" type="flag">
+  Open the note in `$EDITOR` even when content is provided via `--content`, a positional argument, or stdin. Useful for reviewing or expanding piped content before saving.
+</ParamField>
+
+<ParamField path="-b, --browse" type="flag">
+  Open the add form in a terminal or GUI web browser via `nb browse`. Useful for adding notes with richer formatting through the browser interface.
+</ParamField>
+
+## Shortcut Aliases
+
+`nb add` can be called with several aliases:
+
+```bash
+nb a          # shortcut
+nb +          # symbolic alias
+nb new        # alias
+nb create     # alias
+```
+
+## Examples
+
+<CodeGroup>
+
+```bash Basic note creation
+# Open $EDITOR to write a new blank Markdown note
+nb add
+
+# Create a note with inline content (no editor opened)
+nb add "This is my note content."
+
+# Create a note from a specific filename
+nb add example.md
+
+# Pipe content into a new note
+echo "Note content." | nb add
+```
+
+```bash Title and filename options
+# Create a note with a title (filename derived from title)
+nb add --title "My Project Plan"
+
+# Create a note with explicit title and filename
+nb add --title "Secret Document" --filename secret-doc.md
+
+# Create a note with title and initial content
+nb add example.md --title "Example Title" --content "Example content."
+```
+
+```bash File types and formats
+# Create a plain-text note
+nb add --type txt
+
+# Create an Org-mode file
+nb add --type org
+
+# Create a JavaScript file
+nb add example.js
+```
+
+```bash Tags and encryption
+# Create an encrypted note
+nb add -t "Secret Document" --encrypt
+
+# Add a note with tags
+nb add --title "Research" --tags research,draft,2024
+
+# Combine tags, title, and content
+nb add --title "Meeting Notes" --tags meeting,q1 --content "Agenda: ..."
+```
+
+```bash Folders and notebooks
+# Add a note inside a subfolder
+nb add example/document.md
+
+# Add using the --folder flag
+nb add --title "Report" --folder reports/
+
+# Add a note to a specific notebook
+nb example:add
+
+# Add to a specific notebook with a title
+nb example:add -t "Title"
+
+# Add to a folder within a specific notebook
+nb example:add sample/demo.md
+```
+
+```bash Editor and browse modes
+# Open editor even when content is piped
+echo "Draft content." | nb add --edit
+
+# Add via the browser interface
+nb add --browse
+```
+
+</CodeGroup>
+
+## Specialized `nb add` Subcommands
+
+### `nb add bookmark`
+
+Create a new bookmark. This is a shortcut for `nb bookmark <url>`. See the `bookmark` subcommand for all available bookmark options:
+
+```bash
+nb add bookmark https://example.com
+nb add bookmark https://example.com --tags research,reference
+```
+
+### `nb add folder`
+
+Create a new folder (directory) within the current notebook or a specified path:
+
+```bash
+# Create a folder named "projects" in the current notebook
+nb add folder projects
+
+# Equivalent using the full subcommand
+nb folders add projects
+
+# Create a nested folder
+nb add folder sample/demo
+```
+
+<Tip>
+  You can also create a folder by including a trailing slash in the path when
+  adding a note: `nb add projects/note.md` will use the `projects` folder if
+  it exists.
+</Tip>
+
+### `nb add todo`
+
+Create a new todo item. This is a shortcut for `nb todo add`:
+
+```bash
+nb add todo "Write documentation"
+nb add todo "Review PR" --tags urgent --due "2024-12-31"
+```
+
+## How `nb` Chooses the Filename
+
+<Steps>
+  <Step title="Explicit filename wins">
+    If `--filename` is provided, that value is used as-is (including the extension).
+  </Step>
+  <Step title="Title derives the filename">
+    If `--title` is given without `--filename`, the filename is built from the title with spaces and special characters replaced by underscores, using the default extension.
+  </Step>
+  <Step title="Default extension applies">
+    If neither is given, `nb` generates a timestamp-based filename using the default extension (`md` unless changed via `nb set default_extension`).
+  </Step>
+  <Step title="Type overrides the extension">
+    `--type <ext>` replaces the extension in all of the above cases.
+  </Step>
+</Steps>
+
+## Encryption Details
+
+<Note>
+  When `-e` / `--encrypt` is used, `nb` encrypts the note with AES-256 using
+  OpenSSL by default. To switch to GPG, run `nb set encryption_tool gpg`.
+  Encrypted files carry the `.enc` extension and require the correct password
+  for all future `edit`, `show`, and `export` operations.
+</Note>

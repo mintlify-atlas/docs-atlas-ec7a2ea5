@@ -1,20 +1,94 @@
 ---
-title: "Introduction"
-description: "Welcome to your project"
+title: "nb: CLI Note-Taking, Bookmarking & Archiving"
+sidebarTitle: "Home"
+description: "nb is a single portable Bash script for note-taking, bookmarking, and archiving with Git versioning, encryption, full-text search, and a local web interface."
 ---
 
-Write a short description of your product here. What it does, who it's for, and what they can accomplish with it.
+`nb` is a command-line and local web note-taking, bookmarking, and archiving tool that lives entirely in a single portable shell script. It combines plain text data storage with powerful organization features — Git-backed versioning, full-text search, tagging, wiki-style linking, encryption, Pandoc conversion, and an in-terminal web browser — all without requiring a server or cloud account.
 
-<Tip>
-  Ready to make this your own? Start by editing this page. Update your `docs.json` file to customize your site. Then fill out the [Quickstart](/quickstart) page.
-</Tip>
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install nb via Homebrew, npm, curl, or make. Works on macOS, Linux, and Windows (WSL/Cygwin).
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Start taking notes and bookmarks in minutes with the essential commands.
+  </Card>
+  <Card title="Core Features" icon="star" href="/notes">
+    Notes, bookmarks, todos, search, and notebook management explained in depth.
+  </Card>
+  <Card title="Command Reference" icon="terminal" href="/reference/overview">
+    Full reference for every nb subcommand, flag, and option.
+  </Card>
+</CardGroup>
 
-<Card title="Quickstart" icon="rocket" href="/quickstart">
-  This card links to the quickstart page in your project.
-</Card>
-<Card title="Components" icon="puzzle-piece" href="https://mintlify.com/docs/components">
-  Add cards, callouts, steps, tabs, and more to design and structure your pages.
-</Card>
-<Card title="Settings" icon="gear" href="https://mintlify.com/docs/organize/settings">
-  Set your site name, branding, and navigation in the `docs.json` file.
-</Card>
+## What nb Can Do
+
+`nb` covers a wide range of knowledge-management workflows from a single script:
+
+<CardGroup cols={3}>
+  <Card title="Notes" icon="file-lines" href="/notes">
+    Create Markdown, Org, LaTeX, AsciiDoc notes in any editor
+  </Card>
+  <Card title="Bookmarks" icon="bookmark" href="/bookmarks">
+    Save URLs with full-text caching and offline search
+  </Card>
+  <Card title="Todos & Tasks" icon="circle-check" href="/todos-and-tasks">
+    Track todos with due dates, descriptions, and subtasks
+  </Card>
+  <Card title="Git Sync" icon="arrows-rotate" href="/git-sync">
+    Auto-version and sync notebooks to any Git remote
+  </Card>
+  <Card title="Encryption" icon="lock" href="/encryption">
+    Password-protect individual notes and bookmarks
+  </Card>
+  <Card title="Web Browsing" icon="globe" href="/browsing">
+    Browse and edit notes in terminal or GUI web browsers
+  </Card>
+  <Card title="Search" icon="magnifying-glass" href="/search-and-filtering">
+    Full-text search with regex, tag, and type filters
+  </Card>
+  <Card title="Tagging & Linking" icon="tags" href="/tagging">
+    Hashtag taxonomy and wiki-style cross-linking
+  </Card>
+  <Card title="Plugins" icon="plug" href="/plugins">
+    Extend nb with Bash plugins and custom themes
+  </Card>
+</CardGroup>
+
+## Get Started
+
+<Steps>
+  <Step title="Install nb">
+    Install via Homebrew, npm, or direct download — see [Installation](/installation) for all options.
+
+    ```bash
+    brew install xwmx/taps/nb
+    ```
+  </Step>
+  <Step title="Run nb for the first time">
+    Running `nb` on first launch creates your `home` notebook at `~/.nb/home/`.
+
+    ```bash
+    nb
+    ```
+  </Step>
+  <Step title="Add your first note">
+    ```bash
+    nb add "My first note content"
+    # or open your editor:
+    nb add --title "My First Note"
+    ```
+  </Step>
+  <Step title="Explore commands">
+    Every command has built-in help. Browse the [Command Reference](/reference/overview) or run:
+
+    ```bash
+    nb help
+    nb help add
+    ```
+  </Step>
+</Steps>
+
+## Design Philosophy
+
+`nb` stores everything as plain text files tracked by Git. There is no proprietary format, no lock-in, and no server required. Notes, bookmarks, and todos are all just Markdown files you can read, edit, and version with any tool. `nb` is designed to work great with zero optional dependencies and even better when tools like [`bat`](https://github.com/sharkdp/bat), [`pandoc`](https://pandoc.org/), and [`rg`](https://github.com/BurntSushi/ripgrep) are available.

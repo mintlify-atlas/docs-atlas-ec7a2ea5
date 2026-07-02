@@ -1,0 +1,352 @@
+---
+title: "nb bookmark — Save and Manage Web Bookmarks"
+sidebarTitle: "nb bookmark"
+description: "nb bookmark saves URLs as structured Markdown files with title, tags, content, and comments. Supports offline search, open, peek, and list operations."
+---
+
+`nb bookmark` (shortcut aliases: `nb bk`, `nb bm`) is a full-featured bookmarking system built into `nb`. Bookmarks are stored as structured Markdown files (`.bookmark.md`) that automatically capture the page title, description, and full content — making them fully searchable offline. You can annotate them with quotes, comments, related links, and tags, then browse or open them at any time.
+
+## Usage
+
+```text
+nb bookmark [<ls-options>...]
+nb bookmark [<notebook>:][<folder-path>/] <url>...
+            [-c <comment> | --comment <comment>] [--edit] [-e | --encrypt]
+            [-f <filename> | --filename <filename>] [--no-request]
+            [-q <quote> | --quote <quote>] [--save-source]
+            [-r (<url> | <selector>) | --related (<url> | <selector>)]...
+            [-t <tag1>,<tag2>... | --tags <tag1>,<tag2>...] [--title <title>]
+nb bookmark [list [<list-options>...]]
+nb bookmark (open | peek | url) (<id> | <filename> | <path> | <title>)
+nb bookmark (edit | delete) (<id> | <filename> | <path> | <title>)
+nb bookmark search <query>
+```
+
+## Creating Bookmarks
+
+The quickest way to bookmark a URL is to pass it directly to `nb`:
+
+```bash
+nb https://example.com
+```
+
+`nb` fetches the page, extracts the title and description, converts the HTML to Markdown (when [Pandoc](https://pandoc.org/) is available), and saves everything in a `.bookmark.md` file. If [readability-cli](https://gitlab.com/gardenappl/readability-cli) is installed, the markup is cleaned up to focus on content. When [Chromium](https://www.chromium.org) or [Chrome](https://www.google.com/chrome/) is present, JavaScript-dependent pages are automatically rendered before saving.
+
+URLs with special characters can be enclosed in quotes:
+
+```bash
+nb "https://example.com#sample-anchor"
+```
+
+To save a bookmark in a specific notebook or folder, include the selector before the URL:
+
+```bash
+# save in the "research" notebook
+nb research: https://example.com
+
+# save in a folder inside the current notebook
+nb bookmark notes/web/ https://example.com
+```
+
+### Bookmarking Multiple URLs
+
+Pass multiple URLs to bookmark them all at once. Additional options are applied to each:
+
+```bash
+nb https://example.com https://example.net --tags tag1,tag2 --filename example
+```
+
+## Options
+
+<ParamField path="-c, --comment <comment>" type="string">
+  Add a comment or description in a `## Comment` section.
+</ParamField>
+
+<ParamField path="-q, --quote <quote>" type="string">
+  Add a quote or excerpt from the page in a `## Quote` section. Alias: `--excerpt`.
+</ParamField>
+
+<ParamField path="-t, --tags <tag1>,<tag2>..." type="string">
+  Add comma-separated tags as `#hashtags` in a `## Tags` section.
+</ParamField>
+
+<ParamField path="--title <title>" type="string">
+  Override the bookmark title. When not specified, `nb` uses the HTML `<title>` tag.
+</ParamField>
+
+<ParamField path="-r, --related (<url> | <selector>)" type="string">
+  Add a related URL or `nb` selector to a `## Related` section. Use multiple times to add multiple items.
+</ParamField>
+
+<ParamField path="-e, --encrypt" type="flag">
+  Encrypt the bookmark with a password (AES-256 via OpenSSL by default, or GPG if configured).
+</ParamField>
+
+<ParamField path="-f, --filename <filename>" type="string">
+  Set the filename for the bookmark. Omit the extension to use the default `.bookmark.md`.
+</ParamField>
+
+<ParamField path="--no-request" type="flag">
+  Do not fetch or download the target page. Creates a minimal bookmark with only the URL.
+</ParamField>
+
+<ParamField path="--save-source" type="flag">
+  Save the page's raw HTML source in addition to the converted Markdown content.
+</ParamField>
+
+<ParamField path="--edit" type="flag">
+  Open the bookmark in `$EDITOR` before saving, allowing manual edits to the generated file.
+</ParamField>
+
+## Bookmark File Format
+
+Bookmarks are plain Markdown files with a `.bookmark.md` extension. Here is the structure `nb` generates:
+
+```markdown
+# Example Title (example.com)
+
+<https://example.com>
+
+## Description
+
+Example description.
+
+## Quote
+
+> Example quote line one.
+>
+> Example quote line two.
+
+## Comment
+
+Example comment.
+
+## Related
+
+- [[example:123]]
+- <https://example.net>
+
+## Tags
+
+#tag1 #tag2
+
+## Content
+
+Example Title
+=============
+
+This domain is for use in illustrative examples in documents.
+```
+
+<Note>
+The bookmark URL must appear as the **first URL** in the file, wrapped in `<` and `>` characters. To create a minimal valid bookmark manually:
+
+```bash
+nb add example.bookmark.md --content "<https://example.com>"
+```
+</Note>
+
+## Subcommands
+
+### list
+
+List all bookmarks in the current notebook:
+
+```bash
+nb bookmark list
+
+# filter by keyword
+nb bookmark list example
+
+# shortcut alias
+nb bookmark ls
+```
+
+The plain `nb bookmark` command (no subcommand) also lists bookmarks:
+
+```bash
+nb bookmark
+nb bk
+nb bm
+```
+
+Bookmarks appear alongside other items in `nb` and `nb ls`. Use `--type bookmark` or `--bookmark` to filter:
+
+```bash
+nb --type bookmark
+nb --bookmark
+```
+
+Filter by domain name:
+
+```bash
+nb example.com
+```
+
+### open
+
+Open the bookmarked URL in the system's primary web browser:
+
+```bash
+nb bookmark open 3
+nb open 3
+
+# open a bookmark in a specific notebook
+nb bookmark open example:12
+nb open example:12
+
+# alternative selector syntax
+nb example:12 open
+```
+
+<Note>
+On [WSL](https://docs.microsoft.com/en-us/windows/wsl/install), install [wslu](https://github.com/wslutilities/wslu) for `nb open` to work correctly.
+</Note>
+
+### peek
+
+Open the bookmarked URL in your terminal web browser (w3m, Links, or Lynx):
+
+```bash
+nb bookmark peek 3
+nb peek 3
+
+# peek a bookmark in a specific notebook
+nb bookmark peek example:12
+nb peek example:12
+
+# set the preferred terminal browser
+export BROWSER=lynx
+
+# override for a single command
+BROWSER=links nb 12 peek
+```
+
+`nb open` and `nb peek` work with encrypted bookmarks — `nb` will prompt for the password. Both commands also automatically check if the URL is still valid and can fall back to the [Internet Archive Wayback Machine](https://archive.org/web/) for archived copies.
+
+### url
+
+Print the URL stored in a bookmark without opening it:
+
+```bash
+nb bookmark url 3
+nb bookmark url example:12
+```
+
+### edit
+
+Open a bookmark file in `$EDITOR`:
+
+```bash
+nb bookmark edit 3
+nb bookmark edit example:12
+```
+
+### delete
+
+Delete a bookmark:
+
+```bash
+nb bookmark delete 3
+nb bookmark delete example:12
+```
+
+### search
+
+Perform a full-text search of bookmarks, including archived page content:
+
+```bash
+nb bookmark search "example query"
+
+# shortcut alias
+nb bookmark q "example query"
+```
+
+## Searching with Tags
+
+Search for tagged bookmarks with `nb search`:
+
+```bash
+nb search --tag tag1
+nb q -t tag1
+nb q \#tag1
+```
+
+## Examples
+
+<Steps>
+  <Step title="Save a URL with tags and a comment">
+    ```bash
+    nb https://example.com --tags research,web --comment "Useful reference for project X."
+    ```
+  </Step>
+  <Step title="Save a quote from the page">
+    ```bash
+    nb https://example.com --quote "The most important thing is to keep going."
+    ```
+  </Step>
+  <Step title="Save a bookmark with related links">
+    ```bash
+    nb https://example.com --related example:123 -r https://example.net
+    ```
+  </Step>
+  <Step title="Save an encrypted bookmark">
+    ```bash
+    nb https://example.com --encrypt
+    ```
+  </Step>
+  <Step title="List and open bookmarks">
+    ```bash
+    nb bookmark
+    nb bookmark open 2
+    nb peek 3
+    ```
+  </Step>
+  <Step title="Search bookmarks">
+    ```bash
+    nb bookmark search "example query"
+    nb q -t tag1
+    ```
+  </Step>
+</Steps>
+
+## Shortcut Aliases
+
+<CardGroup cols={3}>
+  <Card title="nb bk" icon="bookmark">
+    Shortcut alias for `nb bookmark`
+  </Card>
+  <Card title="nb bm" icon="bookmark">
+    Additional shortcut alias for `nb bookmark`
+  </Card>
+  <Card title="nb o" icon="arrow-up-right-from-square">
+    Shortcut for `nb open`
+  </Card>
+</CardGroup>
+
+```bash
+nb bk
+nb bm example.net
+nb o 3
+nb o example:12
+nb p 3
+nb p example:12
+```
+
+<Note>
+`nb b` is the shortcut alias for **`nb browse`**, not `nb bookmark`. Use `nb bk` or `nb bm` as shortcuts for the bookmark subcommand.
+</Note>
+
+## The `bookmark` Standalone Command
+
+`bookmark` is a standalone command installed alongside `nb` that is a direct shortcut for `nb bookmark`. It accepts all the same subcommands and options:
+
+```bash
+bookmark https://example.com --tags tag1,tag2
+bookmark list
+bookmark peek 2
+bookmark open 2
+bookmark search "example query"
+```
+
+For full help, run `bookmark help`.

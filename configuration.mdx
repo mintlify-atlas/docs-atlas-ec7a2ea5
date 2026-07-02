@@ -1,0 +1,160 @@
+---
+title: "Configuring nb with Settings and Environment Variables"
+sidebarTitle: "Configuration"
+description: "nb is configured through ~/.nbrc using nb set, nb settings, or by setting NB_* environment variables directly. All settings have sensible defaults."
+---
+
+`nb` stores all configuration in a single file — `~/.nbrc` — as plain Bash `export` statements. Every setting ships with a sensible default, so the file starts empty and you only add what you want to change. You can edit it directly in your `$EDITOR`, or let `nb set` manage it for you through an interactive prompt or one-line commands.
+
+## The `~/.nbrc` File
+
+All settings are stored as environment variable assignments in `~/.nbrc`. When `nb` starts, it sources this file so every exported variable is available at runtime. You can open the file directly with:
+
+```bash
+nb settings edit
+```
+
+This opens `~/.nbrc` in your configured `$EDITOR`. You can also set variables manually by adding lines like:
+
+```bash
+export NB_INDICATOR_PINNED="🔮"
+```
+
+<Tip>
+  The location of the configuration file can be overridden by setting `$NBRC_PATH` before `nb` runs (default: `$HOME/.nbrc`).
+</Tip>
+
+## `nb set` and `nb settings`
+
+`nb set` and `nb settings` are aliases for the same subcommand. Use whichever feels natural — they behave identically.
+
+Running either command with no arguments opens the **interactive settings prompt**, where you can browse every available setting, see its current value, and enter a new one:
+
+```bash
+nb set
+```
+
+To jump straight to a specific setting's prompt, pass its name or number:
+
+```bash
+nb set editor
+```
+
+```text
+[6]  editor
+     ------
+     The command line text editor used by `nb`.
+
+     • Example Values:
+
+         atom
+         code
+         emacs
+         hx
+         macdown
+         mate
+         micro
+         nano
+         pico
+         subl
+         vi
+         vim
+
+EDITOR is currently set to vim
+
+Enter a new value, unset to set to the default value, or q to quit.
+Value:
+```
+
+## Setting Values
+
+Skip the interactive prompt by passing both the name (or number) and value together:
+
+```bash
+# set editor with setting name
+nb set editor code
+
+# set editor with setting number (6)
+nb set 6 code
+
+# set the color theme to blacklight
+nb set color_theme blacklight
+
+# set the default ls limit to 10
+nb set limit 10
+```
+
+## Getting, Listing, and Unsetting
+
+<CodeGroup>
+
+```bash Get a single value
+# by name
+nb settings get editor
+
+# by number
+nb settings get 6
+```
+
+```bash List all settings
+# compact list
+nb settings list
+
+# verbose list with descriptions and current values
+nb settings list --long
+```
+
+```bash Unset (restore default)
+nb unset editor
+# or equivalently:
+nb settings unset editor
+```
+
+</CodeGroup>
+
+`nb settings show <name>` prints the full help text and current value for a single setting, which is useful for checking what values are supported.
+
+## Key Settings Reference
+
+The table below covers the most frequently configured settings. Every `NB_*` variable shown here can also be set by running `nb set <lowercase_name> <value>` (e.g., `nb set nb_dir ~/notes`).
+
+| Variable | Default | Description |
+|---|---|---|
+| `$NB_DIR` | `~/.nb` | Directory that contains all notebooks |
+| `$NB_EDITOR` / `$EDITOR` | system default | CLI text editor used by `nb edit` |
+| `$NB_DEFAULT_EXTENSION` | `md` | File extension for new notes (`md`, `org`, etc.) |
+| `$NB_LIMIT` | `15` | Max items shown by `nb` / `nb ls`; supports `auto` |
+| `$NB_AUTO_SYNC` | `1` | Auto-run `nb sync` on every git checkpoint (`0` to disable) |
+| `$NB_AUTO_SYNC_SECONDS` | `60` | Minimum seconds between automatic sync operations |
+| `$NB_COLOR_THEME` | `nb` | Active color theme name |
+| `$NB_ENCRYPTION_TOOL` | `openssl` | Encryption backend — `openssl` or `gpg` |
+| `$NB_SERVER_HOST` | `localhost` | Hostname for `nb browse` server |
+| `$NB_SERVER_PORT` | `6789` | Port for `nb browse` server |
+
+### `NB_LIMIT` auto mode
+
+`NB_LIMIT` accepts several special values beyond a plain number:
+
+```bash
+nb set limit auto        # fit the terminal height
+nb set limit auto^15     # auto, capped at 15
+nb set limit auto-2      # auto minus 2 (for multiline prompts)
+nb set limit auto+2      # auto plus 2
+nb set limit auto-2^15   # combined: offset and cap
+```
+
+### `NB_AUTO_SYNC`
+
+When `NB_AUTO_SYNC` is `1` (the default), `nb` will automatically run `nb sync` whenever it reaches a git checkpoint. Set it to `0` to manage syncing manually:
+
+```bash
+nb set auto_sync 0
+```
+
+<Note>
+  `nb set` and `nb settings` are aliases — they refer to the same subcommand and can be used interchangeably throughout your workflow.
+</Note>
+
+## Complete Variable Reference
+
+For the full list of every `NB_*` environment variable with descriptions and supported values, see the [Variables reference](/reference/variables).
